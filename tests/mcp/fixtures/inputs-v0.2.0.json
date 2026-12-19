@@ -1,0 +1,448 @@
+{
+  "artifact_read": {
+    "properties": {
+      "artifact_id": {
+        "title": "Artifact Id",
+        "type": "string"
+      },
+      "limit": {
+        "default": 8192,
+        "title": "Limit",
+        "type": "integer"
+      },
+      "offset": {
+        "default": 0,
+        "title": "Offset",
+        "type": "integer"
+      },
+      "run_id": {
+        "title": "Run Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "run_id",
+      "artifact_id"
+    ],
+    "title": "artifact_readArguments",
+    "type": "object"
+  },
+  "bundle_verify": {
+    "properties": {
+      "bundle": {
+        "title": "Bundle",
+        "type": "string"
+      },
+      "expected_bundle_id": {
+        "title": "Expected Bundle Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "bundle",
+      "expected_bundle_id"
+    ],
+    "title": "bundle_verifyArguments",
+    "type": "object"
+  },
+  "expcon_doctor": {
+    "properties": {},
+    "title": "expcon_doctorArguments",
+    "type": "object"
+  },
+  "experiment_adjudicate": {
+    "properties": {
+      "run_id": {
+        "title": "Run Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "run_id"
+    ],
+    "title": "experiment_adjudicateArguments",
+    "type": "object"
+  },
+  "experiment_artifacts": {
+    "properties": {
+      "limit": {
+        "default": 50,
+        "title": "Limit",
+        "type": "integer"
+      },
+      "offset": {
+        "default": 0,
+        "title": "Offset",
+        "type": "integer"
+      },
+      "run_id": {
+        "title": "Run Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "run_id"
+    ],
+    "title": "experiment_artifactsArguments",
+    "type": "object"
+  },
+  "experiment_bundle": {
+    "properties": {
+      "experiment": {
+        "title": "Experiment",
+        "type": "string"
+      }
+    },
+    "required": [
+      "experiment"
+    ],
+    "title": "experiment_bundleArguments",
+    "type": "object"
+  },
+  "experiment_diff": {
+    "properties": {
+      "experiment": {
+        "title": "Experiment",
+        "type": "string"
+      }
+    },
+    "required": [
+      "experiment"
+    ],
+    "title": "experiment_diffArguments",
+    "type": "object"
+  },
+  "experiment_events": {
+    "properties": {
+      "limit": {
+        "default": 50,
+        "title": "Limit",
+        "type": "integer"
+      },
+      "offset": {
+        "default": 0,
+        "title": "Offset",
+        "type": "integer"
+      },
+      "run_id": {
+        "title": "Run Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "run_id"
+    ],
+    "title": "experiment_eventsArguments",
+    "type": "object"
+  },
+  "experiment_fetch": {
+    "properties": {
+      "run_id": {
+        "title": "Run Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "run_id"
+    ],
+    "title": "experiment_fetchArguments",
+    "type": "object"
+  },
+  "experiment_freeze": {
+    "properties": {
+      "expected_candidate_id": {
+        "title": "Expected Candidate Id",
+        "type": "string"
+      },
+      "experiment": {
+        "title": "Experiment",
+        "type": "string"
+      }
+    },
+    "required": [
+      "experiment",
+      "expected_candidate_id"
+    ],
+    "title": "experiment_freezeArguments",
+    "type": "object"
+  },
+  "experiment_init": {
+    "properties": {
+      "contract": {
+        "additionalProperties": true,
+        "title": "Contract",
+        "type": "object"
+      },
+      "experiment": {
+        "title": "Experiment",
+        "type": "string"
+      }
+    },
+    "required": [
+      "experiment",
+      "contract"
+    ],
+    "title": "experiment_initArguments",
+    "type": "object"
+  },
+  "experiment_inspect": {
+    "properties": {
+      "experiment": {
+        "title": "Experiment",
+        "type": "string"
+      }
+    },
+    "required": [
+      "experiment"
+    ],
+    "title": "experiment_inspectArguments",
+    "type": "object"
+  },
+  "experiment_list": {
+    "properties": {
+      "limit": {
+        "default": 50,
+        "title": "Limit",
+        "type": "integer"
+      },
+      "offset": {
+        "default": 0,
+        "title": "Offset",
+        "type": "integer"
+      }
+    },
+    "title": "experiment_listArguments",
+    "type": "object"
+  },
+  "experiment_preflight": {
+    "properties": {
+      "experiment": {
+        "title": "Experiment",
+        "type": "string"
+      },
+      "inputs": {
+        "anyOf": [
+          {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Inputs"
+      }
+    },
+    "required": [
+      "experiment"
+    ],
+    "title": "experiment_preflightArguments",
+    "type": "object"
+  },
+  "experiment_result": {
+    "properties": {
+      "run_id": {
+        "title": "Run Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "run_id"
+    ],
+    "title": "experiment_resultArguments",
+    "type": "object"
+  },
+  "experiment_run": {
+    "properties": {
+      "backend": {
+        "default": "local",
+        "title": "Backend",
+        "type": "string"
+      },
+      "experiment": {
+        "title": "Experiment",
+        "type": "string"
+      },
+      "idempotency_key": {
+        "title": "Idempotency Key",
+        "type": "string"
+      },
+      "inputs": {
+        "anyOf": [
+          {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Inputs"
+      },
+      "kernel": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Kernel"
+      }
+    },
+    "required": [
+      "experiment",
+      "idempotency_key"
+    ],
+    "title": "experiment_runArguments",
+    "type": "object"
+  },
+  "experiment_status": {
+    "properties": {
+      "run_id": {
+        "title": "Run Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "run_id"
+    ],
+    "title": "experiment_statusArguments",
+    "type": "object"
+  },
+  "experiment_submit": {
+    "properties": {
+      "draft_directory": {
+        "title": "Draft Directory",
+        "type": "string"
+      },
+      "expected_candidate_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Expected Candidate Id"
+      }
+    },
+    "required": [
+      "draft_directory"
+    ],
+    "title": "experiment_submitArguments",
+    "type": "object"
+  },
+  "experiment_validate": {
+    "properties": {
+      "experiment": {
+        "title": "Experiment",
+        "type": "string"
+      }
+    },
+    "required": [
+      "experiment"
+    ],
+    "title": "experiment_validateArguments",
+    "type": "object"
+  },
+  "experiment_verify": {
+    "properties": {
+      "run_id": {
+        "title": "Run Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "run_id"
+    ],
+    "title": "experiment_verifyArguments",
+    "type": "object"
+  },
+  "research_history": {
+    "properties": {
+      "limit": {
+        "default": 50,
+        "title": "Limit",
+        "type": "integer"
+      },
+      "offset": {
+        "default": 0,
+        "title": "Offset",
+        "type": "integer"
+      }
+    },
+    "title": "research_historyArguments",
+    "type": "object"
+  },
+  "research_propose": {
+    "properties": {
+      "details": {
+        "anyOf": [
+          {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Details"
+      },
+      "hypothesis": {
+        "title": "Hypothesis",
+        "type": "string"
+      }
+    },
+    "required": [
+      "hypothesis"
+    ],
+    "title": "research_proposeArguments",
+    "type": "object"
+  },
+  "research_record_decision": {
+    "properties": {
+      "details": {
+        "anyOf": [
+          {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Details"
+      },
+      "interpretation": {
+        "title": "Interpretation",
+        "type": "string"
+      },
+      "referenced_runs": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Referenced Runs",
+        "type": "array"
+      }
+    },
+    "required": [
+      "interpretation",
+      "referenced_runs"
+    ],
+    "title": "research_record_decisionArguments",
+    "type": "object"
+  }
+}

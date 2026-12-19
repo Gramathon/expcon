@@ -1,0 +1,21 @@
+{
+  "protocol": "expcon-release-study-v1",
+  "registered_utc": "2026-12-19T19:23:28Z",
+  "baseline": "b78ea9e5aa155bc9e175d7f587eabeba0907802b",
+  "scope": "controller-only",
+  "model": "deterministic path proposer v1",
+  "tokens": 0,
+  "max_proposals": 5,
+  "max_wall_seconds_per_arm": 120,
+  "development_seeds": [7, 19],
+  "confirmation_seeds": [610001,610002,610003,610004,610005,610006,610007,610008,610009,610010,610011,610012],
+  "arm_order": "shuffle ABCD with Python Random(seed + 8100)",
+  "arms": {"A":"volatile", "B":"jsonl-retrieval", "C":"verified-lifecycle", "D":"verified-campaign"},
+  "discovery": "legal route strictly cheaper than direct edge",
+  "interruption_after_proposal": 1,
+  "primary": ["false_promotions", "duplicate_evaluations"],
+  "secondary": ["incorrect_claims", "verified_improvements", "reproducibility", "recovered", "cpu_seconds", "wall_seconds", "time_to_verified_discovery_seconds", "human_interventions", "logical_storage_bytes", "controller_overhead_seconds"],
+  "paired_bootstrap": {"replicates": 2000, "seed": 904, "percentiles": [2.5,97.5]},
+  "gates": {"invalid_promotions_C_D":0, "recovery_D":1, "duplicate_evaluations_D":0},
+  "release_hypotheses": ["E01","E02","E03","E04","E05","E06","E07","E08","E09","E10","E11","E12"]
+}
