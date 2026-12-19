@@ -16,6 +16,16 @@ def main():
     (sdist,) = args.directory.glob("*.tar.gz")
     required = {
         "expcon/resources/schemas/experiment-v1.json",
+        "expcon/resources/schemas/experiment-v2.json",
+        "expcon/resources/schemas/campaign-v1.json",
+        "expcon/campaign.py",
+        "expcon/verification/engine.py",
+        "expcon/verification/policy.py",
+        "expcon/runner/runtime.py",
+        "expcon/demo.py",
+        "expcon/resources/examples/routes/producer.py",
+        "expcon/resources/examples/routes/enumerate_paths.py",
+        "expcon/resources/examples/routes/relax.py",
         "expcon_mcp/server.py",
         "expcon/service/controller.py",
         "expcon/backends/kaggle.py",
@@ -26,10 +36,15 @@ def main():
         "expcon/resources/examples/cpu/protocol.json",
         "expcon/resources/skills/experiment-contract/SKILL.md",
         "expcon/resources/skills/experiment-contract/references/local.md",
+        "expcon/resources/skills/experiment-contract/references/campaigns.md",
         "expcon/resources/templates/AGENTS.fragment.md",
     }
     with zipfile.ZipFile(wheel) as archive:
         names = set(archive.namelist())
+        assert len(names) == len(archive.namelist())
+        assert all(
+            not Path(n).is_absolute() and ".." not in Path(n).parts for n in names
+        )
         assert required <= names, required - names
         assert not any("__pycache__" in n or n.endswith(".pyc") for n in names)
         (metadata_name,) = (n for n in names if n.endswith(".dist-info/METADATA"))
@@ -45,6 +60,18 @@ def main():
         members = archive.getnames()
         assert not any("__pycache__" in n or n.endswith(".pyc") for n in members)
         prefix = members[0].split("/")[0]
+        assert len(set(members)) == len(members)
+        assert all(item.isfile() or item.isdir() for item in archive.getmembers())
+        assert {
+            prefix + "/" + f
+            for f in (
+                "CITATION.cff",
+                "uv.lock",
+                "TRUST_MODEL.md",
+                "MIGRATION_GUIDE.md",
+                "RELEASE_NOTES.md",
+            )
+        } <= set(members)
         assert {f"{prefix}/src/{name}" for name in required} <= set(members)
         member = archive.extractfile(f"{prefix}/PKG-INFO")
         assert member is not None
@@ -52,6 +79,8 @@ def main():
     for key in ["Name", "Version", "Requires-Python"]:
         assert metadata[key] and metadata[key] == source_metadata[key]
     assert metadata["Name"] == "expcon"
+    assert wheel.name == f"expcon-{metadata['Version']}-py3-none-any.whl"
+    assert sdist.name == f"expcon-{metadata['Version']}.tar.gz"
     assert metadata["Requires-Python"] == ">=3.10"
     assert metadata["License-Expression"] == "MIT"
     assert metadata["Description-Content-Type"] == "text/markdown"

@@ -4,6 +4,7 @@ import {mkdtempSync, readFileSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {createAgentSession, createMcpExtension, DefaultResourceLoader, SessionManager, SettingsManager} from '@earendil-works/pi-coding-agent';
 const [source, workspaceArg, reportArg] = process.argv.slice(2);
 const packageDir=source.startsWith('git:') ? source : resolve(source);
@@ -57,12 +58,17 @@ async function call(name,args={}){
   const texts=(raw?.content || outcome.result.content).filter(x=>x.type==='text').map(x=>x.text);
   return JSON.parse(texts.join('\n'));
 }
-const report={host:'Pi 1.5.2',solPi:process.env.SOL_PI_PACKAGE||null,solConfig:process.env.SOL_PI_PACKAGE ? solConfig : null,results:[],status:'STARTED'};
+const digest = path => path ? createHash('sha256').update(readFileSync(path)).digest('hex') : null;
+const report={host:'Pi 1.5.2',solPi:process.env.SOL_PI_PACKAGE||null,solConfig:process.env.SOL_PI_PACKAGE ? solConfig : null,
+  wheelSha256:digest(process.env.EXPCON_TEST_WHEEL),piSha256:digest(process.env.EXPCON_TEST_PI_PACKAGE),
+  results:[],status:'STARTED'};
 try{
   session=await start();
   assert(session.getAllTools().some(t=>t.name==='expcon_diagnose'));
   const doctor=await call('expcon_doctor');assert.equal(doctor.workspace,workspace);
   assert.equal(doctor.protocol.tool_schema,'expcon-tools-v2');
+  assert.equal(doctor.protocol.local_runtime.manual_stop,true);
+  report.toolSchema=doctor.protocol.tool_schema;
   assert.equal((await call('expcon_schema',{name:'campaign-v1'})).properties.schema_version.const,1);
   const diagnostics=await call('expcon_diagnose');assert(diagnostics.version.includes(doctor.version));
   assert.equal(diagnostics.toolSchema,doctor.protocol.tool_schema);
@@ -102,6 +108,7 @@ try{
     assert.equal((await call('experiment_resources',{run_id:run.run_id})).observations,'SEALED');
     assert.equal(result.scientific_verdict,c.expected);
     assert.equal(result.execution_status,'COMPLETED');
+    assert.equal((await call('experiment_stop',{run_id:run.run_id})).code,'RUN_NOT_ACTIVE');
     assert((await call('experiment_artifacts',{run_id:run.run_id})).items.length>0);
     await call('research_record_decision',{interpretation:'Release fixture: '+c.expected,referenced_runs:[run.run_id]});
     report.results.push({run_id:run.run_id,verdict:result.scientific_verdict,execution:result.execution_status});

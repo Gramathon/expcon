@@ -18,7 +18,7 @@ def check(path):
             "package/README.md",
             "package/LICENSE",
         }
-        if required != names:
+        if required != names or len(names) != len(archive.getmembers()):
             raise ValueError(f"Unexpected Pi resource set: {required ^ names}")
         for member in archive.getmembers():
             if (

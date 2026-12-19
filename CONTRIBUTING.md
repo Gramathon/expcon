@@ -24,7 +24,7 @@ checkout with `uv` installed:
 uv sync --locked --group dev --python 3.12
 uv run --no-sync python -B tools/check_quality.py
 PYTHONDONTWRITEBYTECODE=1 uv run --no-sync python -B -m pytest \
-  -p no:cacheprovider --cov=src/expcon --cov-branch \
+  -p no:cacheprovider --cov=src/expcon --cov=src/expcon_mcp --cov-branch \
   --cov-report=term-missing
 ```
 

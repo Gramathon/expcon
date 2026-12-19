@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite this software and identify the exact revision used in your experiments."
+type: software
+title: "EXPCON: Experiment Control and Evidence Adjudication for Autonomous AI Research"
+authors:
+  - name: EXPCON contributors
+repository-code: "https://github.com/Gramathon/expcon"
+url: "https://github.com/Gramathon/expcon"
+abstract: "An open-source experiment control and verification layer for autonomous AI research. EXPCON binds frozen experiment specifications to evidence and explicit scientific decisions."
+license: MIT
+version: "0.3.0rc1"
+keywords:
+  - autonomous research
+  - experiment control
+  - evidence verification
+  - provenance
+  - reproducibility
+  - model context protocol

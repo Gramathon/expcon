@@ -1,5 +1,7 @@
 # MCP validation
 
+> **Historical snapshot.** These statements describe the earlier work at its original date. [v0.2.0 was published on 18 November 2026](https://github.com/Gramathon/expcon/releases/tag/v0.2.0). For the current candidate see [readiness](../RELEASE_READINESS.md) and the [validation report](../VALIDATION_REPORT.md).
+
 The SDK-backed adapter has real stdio client and HTTP initialization/Origin tests.
 The separate lifecycle tools execute a trained logistic-regression fixture with
 fixed disjoint training and held-out samples. Positive and negative variants

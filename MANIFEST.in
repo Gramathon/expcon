@@ -1,3 +1,4 @@
+include CITATION.cff uv.lock RELEASE_NOTES.md MIGRATION_GUIDE.md TRUST_MODEL.md
 # Development caches are never package resources.
 global-exclude *.py[cod]
 global-exclude .coverage*

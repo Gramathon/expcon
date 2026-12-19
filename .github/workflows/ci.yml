@@ -43,7 +43,13 @@ jobs:
           COVERAGE_FILE: ${{ runner.temp }}/reports/.coverage
         run: |
           mkdir -p "$RUNNER_TEMP/reports"
-          uv run --no-sync python -B -m pytest -p no:cacheprovider --basetemp="$RUNNER_TEMP/pytest" --junitxml="$RUNNER_TEMP/reports/junit.xml" --cov=src/expcon --cov-branch --cov-report=json:"$RUNNER_TEMP/reports/coverage.json" --cov-report=xml:"$RUNNER_TEMP/reports/coverage.xml" --cov-report=term-missing
+          uv run --no-sync python -B -m pytest -p no:cacheprovider --basetemp="$RUNNER_TEMP/pytest" --junitxml="$RUNNER_TEMP/reports/junit.xml" --cov=src/expcon --cov=src/expcon_mcp --cov-branch --cov-report=json:"$RUNNER_TEMP/reports/coverage.json" --cov-report=xml:"$RUNNER_TEMP/reports/coverage.xml" --cov-report=term-missing
+      - name: Replay public evidence and rerun the development workload
+        if: matrix.python == '3.12'
+        run: |
+          python -B tools/validation/routes/replay.py docs/validation/confirmation --expect confirmation > "$RUNNER_TEMP/reports/replay.json"
+          uv run --no-sync python -B tools/validation/routes/study.py --workspace "$RUNNER_TEMP/development"
+          python -B tools/validation/routes/replay.py "$RUNNER_TEMP/development/report" --expect development
       - name: Upload allowlisted diagnostics
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

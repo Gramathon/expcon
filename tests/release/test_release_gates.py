@@ -21,6 +21,8 @@ def test_version_gate_rejects_mismatches_and_syncs_rc(tmp_path):
         tmp_path / "integrations/pi-expcon/package.json",
     ]:
         path.write_text('{"version":"0.1.0"}')
+    lock = tmp_path / "integrations/pi-expcon/package-lock.json"
+    lock.write_text('{"version":"0.1.0","packages":{"":{"version":"0.1.0"}}}')
     with pytest.raises(ValueError, match="Version mismatch"):
         VERSION["check"](tmp_path)
     result = VERSION["check"](tmp_path, sync=True)
@@ -29,9 +31,15 @@ def test_version_gate_rejects_mismatches_and_syncs_rc(tmp_path):
     assert VERSION["check"](tmp_path, tag=result["tag"]) == result
     with pytest.raises(ValueError, match="Tag must match"):
         VERSION["check"](tmp_path, tag="v0.2.0")
+    contents = json.loads(lock.read_text())
+    contents["packages"][""]["version"] = "0.2.0"
+    lock.write_text(json.dumps(contents))
+    with pytest.raises(ValueError, match="Version mismatch"):
+        VERSION["check"](tmp_path)
 
 
-def test_manifest_covers_exact_payload_and_refuses_rerun(tmp_path):
+@pytest.fixture
+def release_inputs(tmp_path):
     release = tmp_path / "release"
     release.mkdir()
     evidence = tmp_path / "evidence"
@@ -52,7 +60,185 @@ def test_manifest_covers_exact_payload_and_refuses_rerun(tmp_path):
         "--tag",
         current["tag"],
     ]
+    return release, evidence, command, current
+
+
+def write(evidence, name, data):
+    path = evidence / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(data if isinstance(data, str) else json.dumps(data))
+
+
+def fixture_reports(release, evidence, command, current):
+    sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    digest = hashlib.sha256(b"test fixture, not a distribution").hexdigest()
+    binaries = {
+        p.name: digest for p in release.iterdir() if not p.name.endswith(".tgz")
+    }
+    write(
+        evidence,
+        "python-dist/build-report.json",
+        {"status": "PASS", "source_commit": sha, "builds": [binaries, binaries]},
+    )
+    write(
+        evidence,
+        "pi-package/build-report.json",
+        {"status": "PASS", "source_commit": sha, "builds": [digest, digest]},
+    )
+    version = current["python"]
+    for label in ("3.10", "3.11", "3.12"):
+        cases = "".join(
+            f'<testcase name="test_e{i:02d}_fixture"/>' for i in range(1, 14)
+        )
+        write(
+            evidence, f"validation-{label}/junit.xml", f"<testsuite>{cases}</testsuite>"
+        )
+        write(
+            evidence,
+            f"validation-{label}/coverage.json",
+            {"totals": {"percent_covered": 79, "num_branches": 3}},
+        )
+        write(
+            evidence,
+            f"package-{label}/package-report.json",
+            {
+                "wheel_sha256": digest,
+                "sdist_sha256": digest,
+                "checks": [
+                    {
+                        "status": "PASS",
+                        "sdist_installed": True,
+                        "runtime_controls": {
+                            "timeout": "TIMED_OUT",
+                            "manual": "CANCELLED",
+                        },
+                        "python": label,
+                        "events": [{"returncode": 0, "stderr": "PRIVATE-DIAGNOSTICS"}],
+                        "runtime": {"python": label + ".12", "version": version},
+                        "skill_version": version,
+                        "demo": {
+                            "independent_replay": "PASS",
+                            "decisions": [
+                                ["QUARANTINED", "INCONCLUSIVE"],
+                                ["AGREED", "SUPPORTED"],
+                            ],
+                            "seconds": 2,
+                        },
+                        "mcp": {
+                            "transport": "stdio",
+                            "status": "PASS",
+                            "version": version,
+                            "tool_schema": "expcon-tools-v2",
+                            "tools": 34,
+                        },
+                    }
+                ],
+            },
+        )
+        write(evidence, f"cpu-study-{label}/studies/one/validation.json", "{}")
+        write(
+            evidence,
+            f"cpu-study-{label}/independent.json",
+            {
+                "status": "PASS",
+                "study_sha256": hashlib.sha256(b"{}").hexdigest(),
+                "runs": [
+                    {
+                        "anchored": True,
+                        "run_id": str(i),
+                        "evidence_files_checked": 5,
+                        "payload_files_checked": 1,
+                        "independent_verdict": "SUPPORTED"
+                        if i < 5
+                        else "NOT_SUPPORTED",
+                    }
+                    for i in range(6)
+                ],
+            },
+        )
+    for prefix in ("", "sol-"):
+        write(
+            evidence,
+            f"pi-package/{prefix}pi-integration.json",
+            {
+                "host": "Pi 1.5.2",
+                "status": "PASS",
+                "toolSchema": "expcon-tools-v2",
+                "solPi": prefix,
+                "wheelSha256": digest,
+                "piSha256": digest,
+                "recovery": "same idempotency keys retained run IDs",
+                "corruption": "INVALID / INCONCLUSIVE",
+                "results": [
+                    {"verdict": v, "execution": "COMPLETED"}
+                    for v in ("SUPPORTED", "NOT_SUPPORTED")
+                ],
+            },
+        )
+    write(
+        evidence,
+        "validation-3.12/replay.json",
+        {
+            "mode": "confirmation",
+            "replay": "PASS",
+            "scope": "public transcripts and scoring",
+            "seeds": 12,
+            "supported": 12,
+            "not_supported": 0,
+        },
+    )
+
+
+@pytest.mark.parametrize(
+    "gate",
+    ["arbitrary", "source", "wheel", "cpu", "install", "demo", "test", "pi", "replay"],
+)
+def test_release_refuses_missing_or_negative_evidence(release_inputs, gate):
+    release, evidence, command, _ = release_inputs
+    if gate != "arbitrary":
+        fixture_reports(*release_inputs)
+    if gate == "source":
+        write(evidence, "python-dist/build-report.json", {"status": "FAIL"})
+    if gate == "wheel":
+        next(release.glob("*.whl")).write_bytes(b"changed")
+    if gate == "cpu":
+        write(
+            evidence, "cpu-study-3.11/studies/one/validation.json", '{"changed":true}'
+        )
+    if gate in ("install", "demo"):
+        path = evidence / "package-3.10/package-report.json"
+        data = json.loads(path.read_text())
+        if gate == "install":
+            data["checks"][0]["status"] = "FAIL"
+        else:
+            data["checks"][0]["demo"]["seconds"] = 301
+        path.write_text(json.dumps(data))
+    if gate == "test":
+        write(
+            evidence,
+            "validation-3.11/junit.xml",
+            '<testsuite><testcase name="broken"><failure/></testcase></testsuite>',
+        )
+    if gate == "pi":
+        write(
+            evidence,
+            "pi-package/sol-pi-integration.json",
+            {"host": "Pi 1.5.2", "status": "FAIL"},
+        )
+    if gate == "replay":
+        write(evidence, "validation-3.12/replay.json", {"replay": "FAIL"})
+    assert subprocess.run(command, capture_output=True).returncode != 0
+    assert not (release / "SHA256SUMS").exists()
+    assert not (release / "validation-summary.json").exists()
+
+
+def test_manifest_covers_exact_payload_and_refuses_rerun(release_inputs):
+    release, evidence, command, current = release_inputs
+    fixture_reports(*release_inputs)
     subprocess.run(command, check=True)
+    assert (
+        "PRIVATE-DIAGNOSTICS" not in (release / "validation-summary.json").read_text()
+    )
     for line in (release / "SHA256SUMS").read_text().splitlines():
         digest, name = line.split("  ")
         assert hashlib.sha256((release / name).read_bytes()).hexdigest() == digest

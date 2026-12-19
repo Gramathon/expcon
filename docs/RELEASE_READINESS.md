@@ -1,4 +1,6 @@
-# Release readiness — proposed 0.2.0
+# Release readiness — v0.2.0 prepublication snapshot
+
+> **Historical snapshot.** These statements describe the earlier work at its original date. [v0.2.0 was published on 18 November 2026](https://github.com/Gramathon/expcon/releases/tag/v0.2.0). For the current candidate see [readiness](../RELEASE_READINESS.md) and the [validation report](../VALIDATION_REPORT.md).
 
 The distribution implementation is under review in PR #5. No release tag, public
 GitHub Release, PyPI upload or npm publication was created. Local validation ran

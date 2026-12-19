@@ -1,28 +1,19 @@
 {
-  "status": "TRUSTED_HOST_MCP_IMPLEMENTED",
+  "status": "CANDIDATE_VALIDATION_IN_PROGRESS",
+  "python_version": "0.3.0rc1",
+  "candidate": "v0.3.0-rc.1",
+  "published_baseline": "v0.2.0",
+  "tool_schema": "expcon-tools-v2",
+  "experiment_schemas": [1, 2],
+  "campaign_schemas": [1],
+  "review_protocols": ["expcon-review-v1"],
+  "transports": ["stdio", "loopback_streamable_http"],
+  "local_runtime": ["max_runtime_seconds", "manual_stop"],
+  "target_python_matrix": ["3.10", "3.11", "3.12"],
+  "operating_system": "Linux",
   "isolation_attested": false,
-  "offline_tests": {
-    "passed": 278,
-    "skipped_live_kaggle": 2,
-    "python_matrix": [
-      "3.10",
-      "3.11",
-      "3.12"
-    ],
-    "scope": "full suite including distribution gates"
-  },
   "live_kaggle_certified": false,
-  "live_kaggle_blocker": "Requires explicit provider credentials and an authorised EXPCON_LIVE_KAGGLE_KERNEL; not exercised by standard release validation",
-  "transports": [
-    "stdio",
-    "loopback_streamable_http"
-  ],
-  "scientific_execution": "Trusted local execution supported; no OS isolation claim",
-  "proposed_release": "0.2.0",
-  "pi": {
-    "host": "1.5.2",
-    "sol_pi": "0.1.1",
-    "typescript": "passed",
-    "scripted_installed_lifecycle": "passed"
-  }
+  "formal_proof_admission": false,
+  "pi": {"host": "1.5.2", "sol_pi": "0.1.1"},
+  "evidence": ["../RELEASE_READINESS.md", "../VALIDATION_REPORT.md"]
 }

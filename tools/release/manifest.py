@@ -1,33 +1,257 @@
-"""Seal the exact release payload and validation reports; never overwrite assets."""
+"""Fail closed on missing, mismatched or failed release evidence. Emit allowlisted facts."""
+
+from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import math
 import os
+import re
 import subprocess
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from version import check
+
+PYTHONS = ("3.10", "3.11", "3.12")
+DEMO = [["QUARANTINED", "INCONCLUSIVE"], ["AGREED", "SUPPORTED"]]
 
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def require(condition, name):
+    if not condition:
+        raise ValueError("Missing or failed release gate: " + name)
+
+
+def report(root, name):
+    path = root / name
+    path.resolve().relative_to(root.resolve())
+    require(
+        path.is_file()
+        and not path.is_symlink()
+        and path.stat().st_size <= 16 * 1024**2,
+        name,
+    )
+    return path
+
+
+def document(root, name):
+    def unique(pairs):
+        require(len(dict(pairs)) == len(pairs), name)
+        return dict(pairs)
+
+    data = json.loads(report(root, name).read_bytes(), object_pairs_hook=unique)
+    json.dumps(data, allow_nan=False)
+    require(isinstance(data, dict), name)
+    return data
+
+
+def test_gate(evidence, label):
+    name = f"validation-{label}/junit.xml"
+    junit = report(evidence, name)
+    cases = ET.parse(junit).findall(".//testcase")
+    skipped = []
+    passed = set()
+    for case in cases:
+        test = case.get("name", "")
+        require(case.find("failure") is None and case.find("error") is None, name)
+        if case.find("skipped") is not None:
+            require(
+                test
+                in {"test_live_kaggle_opt_in[False]", "test_live_kaggle_opt_in[True]"},
+                name,
+            )
+            skipped.append(test)
+        elif hit := re.match(r"test_e(\d{2})_", test):
+            passed.add(int(hit[1]))
+    require(set(range(1, 14)) <= passed, name)
+    coverage = document(evidence, f"validation-{label}/coverage.json")["totals"]
+    require(
+        0 < coverage["percent_covered"] <= 100 and coverage["num_branches"] > 0, name
+    )
+    return {
+        "passed": len(cases) - len(skipped),
+        "skipped": len(skipped),
+        "junit_sha256": digest(junit),
+        "coverage_percent": float(coverage["percent_covered"]),
+    }
+
+
+def cpu_gate(evidence, label):
+    name = f"cpu-study-{label}/independent.json"
+    data = document(evidence, name)
+    require(data["status"] == "PASS", name)
+    sources = list((evidence / f"cpu-study-{label}/studies").glob("*/validation.json"))
+    require(
+        len(sources) == 1
+        and digest(report(evidence, str(sources[0].relative_to(evidence))))
+        == data["study_sha256"],
+        name,
+    )
+    rows = data["runs"]
+    require(len(rows) == 6 and len({r["run_id"] for r in rows}) == 6, name)
+    verdicts = [r["independent_verdict"] for r in rows]
+    require(verdicts == ["SUPPORTED"] * 5 + ["NOT_SUPPORTED"], name)
+    require(
+        all(
+            r["anchored"] is True
+            and r["evidence_files_checked"] > 0
+            and r["payload_files_checked"] > 0
+            for r in rows
+        ),
+        name,
+    )
+    return {
+        "status": "PASS",
+        "anchored_runs": 6,
+        "supported": 5,
+        "not_supported": 1,
+        "study_sha256": data["study_sha256"],
+        "report_sha256": digest(evidence / name),
+    }
+
+
+def package_gate(evidence, label, version, wheel, sdist):
+    name = f"package-{label}/package-report.json"
+    data = document(evidence, name)
+    require(data["wheel_sha256"] == wheel and data["sdist_sha256"] == sdist, name)
+    require(len(data["checks"]) == 1, name)
+    row = data["checks"][0]
+    runtime = row["runtime"]
+    require(
+        row["python"] == label
+        and re.fullmatch(re.escape(label) + r"\.\d+", runtime["python"]),
+        name,
+    )
+    require(row["status"] == "PASS" and row["sdist_installed"] is True, name)
+    require(runtime["version"] == row["skill_version"] == version["python"], name)
+    require(row["events"] and all(e["returncode"] == 0 for e in row["events"]), name)
+    mcp = row["mcp"]
+    require(
+        mcp
+        == {
+            "transport": "stdio",
+            "status": "PASS",
+            "tool_schema": "expcon-tools-v2",
+            "tools": 34,
+            "version": version["python"],
+        },
+        name,
+    )
+    demo = row["demo"]
+    require(demo["independent_replay"] == "PASS", name)
+    require(
+        row["runtime_controls"] == {"timeout": "TIMED_OUT", "manual": "CANCELLED"}, name
+    )
+    require(
+        demo["decisions"] == DEMO
+        and math.isfinite(demo["seconds"])
+        and 0 < demo["seconds"] <= 300,
+        name,
+    )
+    return {
+        "status": "PASS",
+        "runtime": runtime["python"],
+        "core_and_mcp": True,
+        "sdist_installed": True,
+        "demo_seconds": float(demo["seconds"]),
+        "demo_replay": "PASS",
+        "runtime_controls": row["runtime_controls"],
+        "skill_version": version["python"],
+        "tool_schema": mcp["tool_schema"],
+        "report_sha256": digest(evidence / name),
+    }
+
+
+def pi_gate(evidence, sol, wheel, pi):
+    name = "pi-package/" + ("sol-" if sol else "") + "pi-integration.json"
+    data = document(evidence, name)
+    require(data["host"] == "Pi 1.5.2" and data["status"] == "PASS", name)
+    require(
+        data["toolSchema"] == "expcon-tools-v2" and bool(data["solPi"]) == sol, name
+    )
+    require(data["wheelSha256"] == wheel and data["piSha256"] == pi, name)
+    require(
+        data["corruption"] == "INVALID / INCONCLUSIVE"
+        and data["recovery"] == "same idempotency keys retained run IDs",
+        name,
+    )
+    require(
+        [r["verdict"] for r in data["results"]] == ["SUPPORTED", "NOT_SUPPORTED"], name
+    )
+    require(all(r["execution"] == "COMPLETED" for r in data["results"]), name)
+    return {
+        "status": "PASS",
+        "host": data["host"],
+        "sol_pi": sol,
+        "reconnect": True,
+        "tamper_rejected": True,
+        "report_sha256": digest(evidence / name),
+    }
+
+
 def create(directory, evidence, tag):
     version = check(tag=tag)
-    expected = {
-        f"expcon-{version['python']}-py3-none-any.whl",
-        f"expcon-{version['python']}.tar.gz",
-        f"pi-expcon-{version['pi']}.tgz",
-    }
-    actual = {p.name for p in directory.iterdir() if p.is_file()}
-    if actual != expected:
-        raise ValueError(f"Unexpected release assets: {actual ^ expected}")
+    wheel = f"expcon-{version['python']}-py3-none-any.whl"
+    sdist = f"expcon-{version['python']}.tar.gz"
+    pi = f"pi-expcon-{version['pi']}.tgz"
+    expected = {wheel, sdist, pi}
+    actual = {p.name for p in directory.iterdir()}
+    require(actual == expected, "Unexpected release assets")
+    for name in expected:
+        require(report(directory, name).stat().st_size > 0, name)
+    assets = {name: digest(directory / name) for name in sorted(expected)}
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-    reports = sorted(evidence.rglob("*.json"))
-    if not reports:
-        raise ValueError("Validation reports are required")
+    build = document(evidence, "python-dist/build-report.json")
+    python_assets = {wheel: assets[wheel], sdist: assets[sdist]}
+    require(
+        build["status"] == "PASS"
+        and build["source_commit"] == sha
+        and build["builds"] == [python_assets, python_assets],
+        "repeat build",
+    )
+    pi_build = document(evidence, "pi-package/build-report.json")
+    require(
+        pi_build["status"] == "PASS"
+        and pi_build["source_commit"] == sha
+        and pi_build["builds"] == [assets[pi], assets[pi]],
+        "Pi repeat build",
+    )
+    reports = {}
+    for label in PYTHONS:
+        reports["tests-" + label] = test_gate(evidence, label)
+        reports["cpu-" + label] = cpu_gate(evidence, label)
+        reports["package-" + label] = package_gate(
+            evidence, label, version, assets[wheel], assets[sdist]
+        )
+    for sol in (False, True):
+        reports["sol-pi" if sol else "pi"] = pi_gate(
+            evidence, sol, assets[wheel], assets[pi]
+        )
+    replay = document(evidence, "validation-3.12/replay.json")
+    protocol = json.loads(
+        (
+            Path(__file__).resolve().parents[2] / "docs/validation/protocol-v1.json"
+        ).read_text()
+    )
+    seeds = len(protocol["confirmation_seeds"])
+    require(
+        replay
+        == {
+            "mode": "confirmation",
+            "replay": "PASS",
+            "scope": "public transcripts and scoring",
+            "seeds": seeds,
+            "supported": seeds,
+            "not_supported": 0,
+        },
+        "registered benchmark",
+    )
+    reports["transcript_replay"] = replay
     summary = {
         "status": "PASS",
         "commit": sha,
@@ -37,24 +261,34 @@ def create(directory, evidence, tag):
             "GITHUB_WORKFLOW_REF", "local-unpublished-validation"
         ),
         "run_id": os.environ.get("GITHUB_RUN_ID"),
-        "reports": {
-            str(p.relative_to(evidence)): json.loads(p.read_text()) for p in reports
+        "reports": reports,
+        "artifacts": assets,
+        "repeat_builds": {
+            "python": 2,
+            "pi": 2,
+            "python_report_sha256": digest(evidence / "python-dist/build-report.json"),
+            "pi_report_sha256": digest(evidence / "pi-package/build-report.json"),
         },
-        "artifacts": {name: digest(directory / name) for name in sorted(expected)},
     }
-    (directory / "validation-summary.json").write_text(
-        json.dumps(summary, indent=2, sort_keys=True) + "\n"
+    with (directory / "validation-summary.json").open("x") as out:
+        json.dump(summary, out, indent=2, sort_keys=True, allow_nan=False)
+        out.write("\n")
+    notes = (
+        f"# EXPCON {tag}\n\n"
+        f"Built from `{sha}`. Python `{version['python']}` and Pi `{version['pi']}`.\n\n"
+        "This candidate adds opt-in independent review, campaign recovery, local time limits, manual stop and a route demonstration. "
+        "Use the verified wheel asset in a fresh virtual environment. The PyPI name belongs to a different project.\n\n"
+        "See `validation-summary.json` for the local CPU, packaging, installed MCP, Pi, "
+        "tamper, replay and repeat-build gates. Remote execution and physical accelerators remain unverified. "
+        "Use only trusted code on the local host.\n\n"
+        f"[Release notes](https://github.com/Gramathon/expcon/blob/{sha}/RELEASE_NOTES.md) · "
+        f"[Migration guide](https://github.com/Gramathon/expcon/blob/{sha}/MIGRATION_GUIDE.md)\n"
     )
-    (directory / "release-notes.md").write_text(
-        f"# Expcon {tag}\n\nPython controller/CLI/MCP and standalone Pi integration.\n\n"
-        f"Source: `{sha}`. Python: `{version['python']}`. Pi: `{version['pi']}`.\n\n"
-        "Validation gates: Python 3.10–3.12 tests, CPU integrity, clean wheel installs, MCP, Pi 1.5.2 TypeScript/unit tests and packaged Pi/MCP lifecycle.\n"
-        "See validation-summary.json for executed reports. Remote providers remain unverified; trusted-host execution is not sandboxed.\n"
-    )
-    payload = sorted(p for p in directory.iterdir() if p.is_file())
-    (directory / "SHA256SUMS").write_text(
-        "".join(f"{digest(p)}  {p.name}\n" for p in payload)
-    )
+    with (directory / "release-notes.md").open("x") as out:
+        out.write(notes)
+    payload = sorted(directory.iterdir())
+    with (directory / "SHA256SUMS").open("x") as out:
+        out.writelines(f"{digest(p)}  {p.name}\n" for p in payload)
     return summary
 
 
