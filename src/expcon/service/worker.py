@@ -32,6 +32,7 @@ def main():
                 (),
                 True,
                 reserved_run_id=payload["run_id"],
+                expected_bundle_id=request.get("bundle_id"),
             )
             payload.update(status=result["status"], result=result)
         except Exception as exc:

@@ -8,10 +8,11 @@ import uuid
 from pathlib import Path
 
 from expcon.evidence.evidence import EvidenceError
-from expcon.util.path import contained_path
+from expcon.util.path import contained_path, require_regular_tree
 
 
 def collect_outputs(lifecycle, run, bundle: Path, raw: Path) -> Path:
+    require_regular_tree(raw)
     source = lifecycle.run_dir(run.run_id) / "collections" / uuid.uuid4().hex
     source.mkdir(parents=True)
     contract = json.loads((bundle / "resolved_contract.json").read_text())

@@ -1,10 +1,12 @@
 ---
 name: experiment-contract
-description: Operate Expcon-controlled scientific ML experiments safely; use when inspecting, freezing, running, verifying, or adjudicating experiment contracts.
+description: Operate EXPCON experiments and campaigns with frozen criteria, independent verification and recoverable research history.
 metadata:
-  skill_version: 0.1.0
-  minimum_expcon_version: 0.1.0
-  supported_contract_schema: 1
+  skill_version: 0.3.0rc1
+  minimum_expcon_version: 0.3.0rc1
+  supported_contract_schema: [1, 2]
+  tool_schema: expcon-tools-v2
+  campaign_schema: 1
   backend_playbooks: [local, kaggle, colab, tinker]
 ---
 
@@ -21,6 +23,11 @@ missing data does not authorize substitution; a missing model revision does not
 authorize `latest`; an incapable backend means `BLOCKED`.
 
 ## Procedure
+
+Discover the local protocol with `expcon doctor --json` or `expcon_doctor`.
+Read [campaigns.md](references/campaigns.md) before schema 2 review, campaign
+registration, prior-result searches or recovery. A proposal never decides its
+own scientific verdict. Recheck eligibility from the controller after restart.
 
 Before an experiment operation, use machine-readable control state:
 
@@ -50,7 +57,9 @@ expcon status <run> --json
 expcon fetch <run>
 expcon artifacts <run> --json
 expcon verify <run>
+expcon review <run> --json
 expcon adjudicate <run>
+expcon result <run> --json
 ```
 
 Discover installed capability before choosing a backend: `expcon doctor --json`;

@@ -4,6 +4,7 @@ import sys
 
 import click
 from expcon import __version__
+from expcon.cli.research import COMMANDS
 
 from expcon.cli.commands import (
     init_cmd,
@@ -36,7 +37,7 @@ from expcon.cli.commands import (
 @click.version_option(version=__version__, prog_name="expcon")
 @click.pass_context
 def main(ctx: click.Context) -> None:
-    """Expcon - Experiment Control System for AI-assisted ML research.
+    """EXPCON controls and verifies experiments for autonomous AI research.
 
     Governs experiment identity, lifecycle, artifact provenance,
     execution evidence, and scientific validity.
@@ -68,6 +69,8 @@ main.add_command(skill_cmd)
 main.add_command(colab_cmd)
 main.add_command(kaggle_cmd)
 main.add_command(tinker_cmd)
+for command in COMMANDS:
+    main.add_command(command)
 
 
 if __name__ == "__main__":

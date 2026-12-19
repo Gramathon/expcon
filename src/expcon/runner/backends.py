@@ -270,6 +270,7 @@ class LocalBackend(ExecutionBackend):
                 # Always prefer the immutable bundled closure to the host checkout.
                 runtime_environment["PYTHONPATH"] = str(source_root)
             process_record["pythonpath"] = runtime_environment.get("PYTHONPATH")
+            before = os.times()
             started = time.monotonic()
             process = subprocess.Popen(
                 command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
@@ -278,6 +279,10 @@ class LocalBackend(ExecutionBackend):
             process_record["dispatch_seconds"] = time.monotonic() - started
             process_record["child_pid"] = process.pid
             stdout, stderr = process.communicate(timeout=300)
+            after = os.times()
+            process_record["controller_children_cpu_seconds"] = (
+                after.children_user + after.children_system - before.children_user - before.children_system
+            )
             stdout, stderr = self._redact_output(stdout, context), self._redact_output(stderr, context)
             process_record["returncode"] = process.returncode
             process_record["duration_seconds"] = time.monotonic() - started
@@ -374,18 +379,20 @@ class LocalBackend(ExecutionBackend):
         # Copy stage outputs
         stages_dir = run_dir / "stages"
         if stages_dir.exists():
+            from expcon.util.path import require_regular_tree
+            require_regular_tree(stages_dir)
             evidence_dir = dest / "evidence"
             evidence_dir.mkdir(parents=True, exist_ok=True)
             for stage_dir in stages_dir.iterdir():
                 if stage_dir.is_dir():
                     target = evidence_dir / stage_dir.name
-                    if target.exists():
-                        shutil.rmtree(target)
-                    shutil.copytree(stage_dir, target)
+                    shutil.copytree(stage_dir, target, symlinks=True)
 
         # Copy results
         results_file = run_dir / "results.json"
         if results_file.exists():
+            if results_file.is_symlink() or not results_file.is_file():
+                raise ValueError("UNSAFE_PATH: results.json")
             shutil.copy2(results_file, dest / "evidence" / "results.json")
 
         return dest / "evidence"

@@ -62,7 +62,10 @@ try{
   session=await start();
   assert(session.getAllTools().some(t=>t.name==='expcon_diagnose'));
   const doctor=await call('expcon_doctor');assert.equal(doctor.workspace,workspace);
+  assert.equal(doctor.protocol.tool_schema,'expcon-tools-v2');
+  assert.equal((await call('expcon_schema',{name:'campaign-v1'})).properties.schema_version.const,1);
   const diagnostics=await call('expcon_diagnose');assert(diagnostics.version.includes(doctor.version));
+  assert.equal(diagnostics.toolSchema,doctor.protocol.tool_schema);
   assert.equal(diagnostics.workspace,workspace);
   const command=session.extensionRunner.getCommand('expcon-status');assert(command);
   await command.handler('',session.extensionRunner.createCommandContext());
@@ -95,6 +98,8 @@ try{
     const fetched=await call('experiment_fetch',{run_id:run.run_id});
     assert.equal((await call('experiment_verify',{run_id:run.run_id})).verified,true);
     const result=await call('experiment_adjudicate',{run_id:run.run_id});
+    assert.equal(result.independent_verification,'NOT_REQUESTED');
+    assert.equal((await call('experiment_resources',{run_id:run.run_id})).observations,'SEALED');
     assert.equal(result.scientific_verdict,c.expected);
     assert.equal(result.execution_status,'COMPLETED');
     assert((await call('experiment_artifacts',{run_id:run.run_id})).items.length>0);

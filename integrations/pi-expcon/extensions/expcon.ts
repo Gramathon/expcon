@@ -53,7 +53,10 @@ export default function expcon(pi: ExtensionAPI) {
     const cli = executable("expcon", root);
     const version = execFileSync(cli, ["--version"], {cwd: root, env, timeout: 10000, encoding: "utf8"}).trim();
     const doctor = JSON.parse(execFileSync(cli, ["doctor", "--json"], {cwd: root, env, timeout: 10000, encoding: "utf8"}));
-    return {workspace: root, version, controller: config, doctor, connectivity: "Use /mcp to inspect the host-managed connection."};
+    return {workspace: root, version, controller: config, doctor,
+      toolSchema: doctor.protocol?.tool_schema ?? "legacy",
+      campaignSchemas: doctor.protocol?.campaign_schemas ?? [],
+      connectivity: "Use /mcp to inspect the host-managed connection."};
   }
   pi.registerTool({
     name: "expcon_diagnose", label: "Expcon diagnostics",

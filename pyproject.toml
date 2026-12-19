@@ -1,7 +1,16 @@
 [project]
 name = "expcon"
-version = "0.2.0"
-description = "Experiment Control System for AI-assisted ML research"
+version = "0.3.0rc1"
+description = "An open-source experiment control and verification layer for autonomous AI research"
+keywords = ["reproducibility", "research", "experiment-control", "provenance", "verification", "mcp"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+]
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
@@ -13,6 +22,12 @@ dependencies = [
     "tabulate>=0.9",
     "tomli>=2; python_version < '3.11'",
 ]
+
+[project.urls]
+Repository = "https://github.com/Gramathon/expcon"
+Documentation = "https://github.com/Gramathon/expcon#readme"
+Issues = "https://github.com/Gramathon/expcon/issues"
+Releases = "https://github.com/Gramathon/expcon/releases"
 
 [project.optional-dependencies]
 tinker = ["tinker>=0.24; python_version >= '3.11'"]
@@ -29,7 +44,7 @@ expcon = "expcon.cli:main"
 expcon-mcp = "expcon_mcp.server:main"
 
 [build-system]
-requires = ["setuptools>=77"]
+requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [dependency-groups]
@@ -59,11 +74,13 @@ expcon = [
     "resources/templates/*",
     "resources/kaggle_bootstrap.py",
     "resources/examples/cpu/*",
+    "resources/examples/routes/*",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.mypy]
 check_untyped_defs = true

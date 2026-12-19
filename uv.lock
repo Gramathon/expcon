@@ -805,7 +805,7 @@ wheels = [
 
 [[package]]
 name = "expcon"
-version = "0.2.0"
+version = "0.3.0rc1"
 source = { editable = "." }
 dependencies = [
     { name = "click" },
@@ -2961,6 +2961,7 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "zstandard" },
 ]
+sdist = { url = "https://files.pythonhosted.org/packages/a8/1c/a27759d0f40347c39b7539253d07bc547236e81b6ed6eb578960a7a60194/tinker-0.39.1.tar.gz", hash = "sha256:15b51e5f2a1bfac5ef972d837c8a9386e84ac04c5ec10b6f0a5630029ec775db", size = 263449, upload-time = "2026-11-17T21:00:06.888Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/1f/66/94ac417eff701bfa6655d1834d1a018de00e5e3cb68283c20d96deced520/tinker-0.39.1-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:0084053c912241c9f59b4c9044d91ca772c1677db0698a9d6528565c54b5f255", size = 500192, upload-time = "2026-11-16T18:56:04.057Z" },
     { url = "https://files.pythonhosted.org/packages/39/56/ea123d6f8586711ad1e9e3b20138c8499b38341289f5d61e5bc8af61cef8/tinker-0.39.1-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:44ec0d0512611a23b5748fe9afdfccf9c470b0ebf3dd50db2fbba69f22bfc57d", size = 497712, upload-time = "2026-11-16T18:56:06.236Z" },

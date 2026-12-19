@@ -34,6 +34,7 @@ SKILL_REFERENCE_NAMES = (
     "kaggle.md",
     "colab.md",
     "tinker.md",
+    "campaigns.md",
 )
 
 
@@ -57,8 +58,12 @@ def _skill_health(root) -> dict[str, Any]:
     missing = [name for name in SKILL_REFERENCE_NAMES if not references.joinpath(name).is_file()]
     minimum = str(metadata.get("metadata", {}).get("minimum_expcon_version", "0.0.0"))
     def version_tuple(value: str) -> tuple[int, ...]:
-        return tuple(int(part) for part in value.split(".") if part.isdigit())
-    compatible = present and not missing and version_tuple(expcon.__version__) >= version_tuple(minimum)
+        import re
+        match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)(?:rc(\d+))?", value)
+        if not match:
+            return ()
+        return tuple(map(int, match.groups()[:3])) + (int(match[4] is None), int(match[4] or 0))
+    compatible = present and not missing and bool(version_tuple(minimum)) and version_tuple(expcon.__version__) >= version_tuple(minimum)
     return {"present": present, "references_present": not missing, "missing_references": missing,
             "skill_version": metadata.get("metadata", {}).get("skill_version"),
             "minimum_expcon_version": minimum, "supported_contract_schema": metadata.get("metadata", {}).get("supported_contract_schema"),
@@ -132,7 +137,15 @@ def init_cmd(name, version, title, description, output_dir, backend, hypothesis,
 
     if title is None:
         raise click.UsageError("--title is required when creating an experiment; omit --name for project initialization")
+    from expcon.util.path import safe_identifier
+    try:
+        safe_identifier(name)
+        safe_identifier(version)
+    except ValueError as exc:
+        raise click.BadParameter(str(exc)) from exc
     exp_dir = Path(output_dir) / f"{name.lower()}_{version}"
+    if exp_dir.is_symlink() or (exp_dir / "contract.lock.json").exists():
+        raise click.ClickException("Existing experiment protected. Choose a new version.")
     exp_dir.mkdir(parents=True, exist_ok=True)
 
     contract = {
@@ -185,7 +198,11 @@ def init_cmd(name, version, title, description, output_dir, backend, hypothesis,
     contract_path = exp_dir / "EXPERIMENT.yaml"
     import yaml
 
-    contract_path.write_text(yaml.safe_dump(contract, default_flow_style=False, sort_keys=False), encoding="utf-8")
+    try:
+        with contract_path.open("x", encoding="utf-8") as draft:
+            yaml.safe_dump(contract, draft, default_flow_style=False, sort_keys=False)
+    except FileExistsError as exc:
+        raise click.ClickException("Existing experiment protected. Choose a new version.") from exc
 
     result = {
         "status": "CREATED",
@@ -204,9 +221,11 @@ def init_cmd(name, version, title, description, output_dir, backend, hypothesis,
 def doctor_cmd(as_json):
     """Report core, optional, skill, and project capabilities."""
     import expcon
+    from expcon.service.protocol import CAPABILITIES
     root = find_workspace_root()
     skill = _skill_root()
     checks: dict[str, Any] = {
+        "protocol": CAPABILITIES,
         "core": {"expcon": expcon.__version__, "python": sys.version.split()[0]},
         "tools": {name: bool(shutil.which(name)) for name in ("git", "uv", "tmux", "kaggle", "tinker")},
         "skill": {**_skill_health(skill), "path": str(skill.joinpath("SKILL.md"))},
@@ -450,10 +469,11 @@ def skill_status_cmd(target, as_json):
 
 
 @skill_cmd.command(name="install")
+@click.option("--replace", is_flag=True, help="Explicitly replace a different installed skill after review.")
 @click.option("--target", type=click.Path(path_type=Path), default=None,
               help="Existing agent skills directory; defaults to $CODEX_HOME/skills when set.")
 @click.option("--json", "as_json", is_flag=True)
-def skill_install_cmd(target, as_json):
+def skill_install_cmd(target, replace, as_json):
     """Install the skill only into a detected or explicitly selected target."""
     if target is None:
         codex_home = os.environ.get("CODEX_HOME")
@@ -463,13 +483,22 @@ def skill_install_cmd(target, as_json):
     if not target.exists() or not target.is_dir():
         raise click.ClickException(f"Skill target must be an existing directory: {target}")
     destination = target / "experiment-contract"
-    destination.mkdir(exist_ok=True)
     source = _skill_root()
-    (destination / "SKILL.md").write_text(source.joinpath("SKILL.md").read_text(), encoding="utf-8")
     refs = destination / "references"
+    if destination.is_symlink() or refs.is_symlink():
+        raise click.ClickException("Refusing to install through a symlink")
+    items = [(destination / "SKILL.md", source.joinpath("SKILL.md"))]
+    items.extend((refs / name, source.joinpath("references", name)) for name in SKILL_REFERENCE_NAMES)
+    for path, resource in items:
+        if path.is_symlink():
+            raise click.ClickException("Refusing to install through a symlink")
+        if path.exists() and not replace and path.read_bytes() != resource.read_bytes():
+            raise click.ClickException("A different skill is installed. Review it before using --replace.")
+    destination.mkdir(exist_ok=True)
     refs.mkdir(exist_ok=True)
-    for name in SKILL_REFERENCE_NAMES:
-        refs.joinpath(name).write_text(source.joinpath("references", name).read_text(), encoding="utf-8")
+    for path, resource in items:
+        if not path.exists() or path.read_bytes() != resource.read_bytes():
+            path.write_bytes(resource.read_bytes())
     health = _skill_health(destination)
     _output({"status": "INSTALLED" if health["compatible"] else "INCOMPLETE", "path": str(destination / "SKILL.md"),
              "references": list(SKILL_REFERENCE_NAMES), "compatibility": health}, as_json)
@@ -517,6 +546,8 @@ def inspect_cmd(experiment, as_json):
         "reproducibility_level": contract.get("reproducibility", "level", default="unknown"),
         "seed": contract.get("scientific_parameters", "seed", default=None),
         "primary_metric": contract.get("evaluation", "primary_metric", default=None),
+        "schema_version": contract.schema_version,
+        "evaluation": contract.data["evaluation"],
         "allowed_backends": contract.get("execution", "allowed_backends", default=[]),
         "accelerator": contract.get("execution", "accelerator", "type", default="none"),
     }

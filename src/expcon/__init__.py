@@ -1,4 +1,4 @@
-"""Expcon - Experiment Control System for AI-assisted ML research.
+"""EXPCON controls and verifies computational experiments for autonomous AI research.
 
 Expcon is a deterministic experiment control plane that defines and freezes
 scientific experiment identity, governs valid experiment lifecycle transitions,

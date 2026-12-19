@@ -22,6 +22,9 @@ from expcon.lifecycle.state import RunState
 from expcon.contract.canonical import compute_contract_hash
 from expcon.adjudication.acceptance import evaluate_acceptance
 from expcon.evidence.collection import locate_evidence
+from expcon.evidence.selection import read_receipt, verified_receipt
+from expcon.hashing.digest import file_sha256
+from expcon.util.json_io import atomic_json, file_lock
 
 
 class ScientificVerdict(str, Enum):
@@ -65,6 +68,8 @@ class AdjudicationResult:
     details: dict[str, Any] = field(default_factory=dict)
     adjudicated_at: str = ""
     adjudicator: str = "expcon"
+    independent_verification: str = "NOT_REQUESTED"
+    reproducibility: str = "NOT_EVALUATED"
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -80,6 +85,8 @@ class AdjudicationResult:
             "details": self.details,
             "adjudicated_at": self.adjudicated_at,
             "adjudicator": self.adjudicator,
+            "independent_verification": self.independent_verification,
+            "reproducibility": self.reproducibility,
         }
 
 
@@ -94,6 +101,10 @@ class Adjudicator:
         from expcon.lifecycle.experiment_state import ExperimentLifecycle
 
         lifecycle = ExperimentLifecycle(self.workspace_root)
+        with file_lock(lifecycle.run_dir(run_id) / ".evidence.lock"):
+            return self._adjudicate(lifecycle, run_id, evidence_dir)
+
+    def _adjudicate(self, lifecycle, run_id: str, evidence_dir: Path | None) -> AdjudicationResult:
         run = lifecycle.load_run(run_id)
 
         # Determine execution status from run state
@@ -119,8 +130,10 @@ class Adjudicator:
                 pass  # Missing/invalid operational facts remain UNKNOWN.
 
         # Verify evidence - check both runs/ and fetched/ directories
-        evidence_dir = evidence_dir or locate_evidence(self.workspace_root, run)
+        selected = locate_evidence(self.workspace_root, run)
+        evidence_dir = evidence_dir or selected
         evidence_valid = False
+        evidence_id = None
         evidence_status = EvidenceStatus.UNKNOWN
 
         if evidence_dir.exists():
@@ -138,19 +151,34 @@ class Adjudicator:
 
             verification = EvidenceVerifier(evidence_dir, bundle_path, expected_run=run).verify()
             evidence_valid = verification["verified"]
+            evidence_id = verification.get("evidence_id")
+            if run.metadata.get("evidence_path") and evidence_dir.resolve() != selected.resolve():
+                evidence_valid = False
             evidence_status = EvidenceStatus.VERIFIED if evidence_valid else EvidenceStatus.INVALID
         else:
             evidence_status = EvidenceStatus.UNKNOWN
 
         # Check contract compliance
-        contract_valid = self._check_contract_compliance(run)
+        contract = self._trusted_contract(run)
+        contract_valid = contract is not None
         contract_status = ContractStatus.COMPLIANT if contract_valid else ContractStatus.VIOLATION
 
         # Determine scientific verdict
-        scientific_verdict = self._determine_scientific_verdict(
-            run, evidence_dir,
-            evidence_valid and contract_valid and exec_status == ExecutionStatus.COMPLETED,
+        eligible = (
+            evidence_valid and contract_valid and exec_status == ExecutionStatus.COMPLETED
+            and run.state in {RunState.EVIDENCE_VERIFIED, RunState.ADJUDICATED}
         )
+        independent: dict[str, Any] = {"status": "NOT_REQUESTED"}
+        scientific_verdict = ScientificVerdict.INCONCLUSIVE
+        if contract and contract.get("schema_version") == 2:
+            independent = {"status": "BLOCKED", "reasons": ["VERIFIED_EVIDENCE_REQUIRED"]}
+            eligible = eligible and verified_receipt(self.workspace_root, run, evidence_id)
+            if eligible and evidence_id:
+                independent = self._review(lifecycle, run, contract, evidence_dir, evidence_id)
+                if independent["status"] == "AGREED":
+                    scientific_verdict = self._evaluate_metrics(independent["observations"], run)
+        elif eligible:
+            scientific_verdict = self._determine_scientific_verdict(run, evidence_dir, True)
 
         result = AdjudicationResult(
             run_id=run_id,
@@ -162,6 +190,7 @@ class Adjudicator:
             scientific_verdict=scientific_verdict.value,
             evidence_valid=evidence_valid,
             contract_valid=contract_valid,
+            independent_verification=independent["status"],
             details={
                 "run_state": run.state.value,
                 "backend": run.backend,
@@ -170,6 +199,9 @@ class Adjudicator:
                 "contract_hash": run.contract_hash,
                 "bundle_id": run.bundle_id,
                 "candidate_evidence": str(evidence_dir),
+                "evidence_id": evidence_id,
+                "review": independent,
+                "eligible": eligible,
             },
             adjudicated_at=datetime.now(timezone.utc).isoformat(),
         )
@@ -177,20 +209,67 @@ class Adjudicator:
         # Persist adjudication
         adj_file = (self.workspace_root / ".expcon" / "runs" / run_id /
                     "adjudications" / f"{uuid.uuid4().hex}.json")
-        adj_file.parent.mkdir(parents=True, exist_ok=True)
-        adj_file.write_text(
-            json.dumps(result.to_dict(), indent=2, sort_keys=True) + "\n", encoding="utf-8"
-        )
+        atomic_json(adj_file, result.to_dict(), replace=False)
 
         run = lifecycle.load_run(run_id)
         run.metadata["adjudication_path"] = str(adj_file.relative_to(self.workspace_root))
+        run.metadata["adjudication_sha256"] = file_sha256(adj_file)
         lifecycle._save_run(run)
 
         # Update run state
-        if evidence_valid and contract_valid and exec_status == ExecutionStatus.COMPLETED and run.state == RunState.EVIDENCE_VERIFIED:
+        if eligible and run.state == RunState.EVIDENCE_VERIFIED:
             lifecycle.update_run_state(run_id, RunState.ADJUDICATED, reason="Adjudication complete")
 
         return result
+
+    def independent_review(self, run_id: str) -> dict[str, Any]:
+        """Review without adjudicating. A quarantined run cannot reroll its decision."""
+        from expcon.evidence.selection import check_selected
+        from expcon.lifecycle.experiment_state import ExperimentLifecycle
+
+        lifecycle = ExperimentLifecycle(self.workspace_root)
+        with file_lock(lifecycle.run_dir(run_id) / ".evidence.lock"):
+            run = lifecycle.load_run(run_id)
+            contract = self._trusted_contract(run)
+            if not contract or run.state not in {RunState.EVIDENCE_VERIFIED, RunState.ADJUDICATED}:
+                raise ValueError("VERIFIED_EVIDENCE_REQUIRED")
+            if contract.get("schema_version") != 2:
+                return {"status": "NOT_REQUESTED"}
+            check = check_selected(self.workspace_root, run)
+            if not check["verified"]:
+                raise ValueError("INVALID_EVIDENCE")
+            if not verified_receipt(self.workspace_root, run, check["evidence_id"]):
+                raise ValueError("VERIFIED_EVIDENCE_REQUIRED")
+            return self._review(lifecycle, run, contract, locate_evidence(self.workspace_root, run), check["evidence_id"])
+
+    def _review(self, lifecycle, run, contract, directory, evidence_id) -> dict[str, Any]:
+        from expcon.verification.engine import review
+        if run.metadata.get("quarantine"):
+            return run.metadata["quarantine"]
+        if run.metadata.get("review_path"):
+            try:
+                stored = read_receipt(self.workspace_root, run, "review")
+                if (
+                    run.metadata.get("review_sha256")
+                    and stored.get("evidence_id") == evidence_id
+                    and stored.get("run_id") == run.run_id
+                    and stored.get("contract_hash") == run.contract_hash
+                    and stored.get("bundle_id") == run.bundle_id
+                ):
+                    return stored
+            except (KeyError, OSError, ValueError, TypeError):
+                pass
+            return {"status": "QUARANTINED", "reasons": ["REVIEW_CHANGED"]}
+        report = review(self.workspace_root, directory, contract, evidence_id)
+        report.update(run_id=run.run_id, contract_hash=run.contract_hash, bundle_id=run.bundle_id)
+        report_path = lifecycle.run_dir(run.run_id) / "reviews" / f"{uuid.uuid4().hex}.json"
+        atomic_json(report_path, report, replace=False)
+        run.metadata["review_path"] = str(report_path.relative_to(self.workspace_root))
+        run.metadata["review_sha256"] = file_sha256(report_path)
+        if report["status"] == "QUARANTINED":
+            run.metadata["quarantine"] = report
+        lifecycle._save_run(run, event="INDEPENDENT_REVIEW", reason=report["status"])
+        return report
 
     def _check_contract_compliance(self, run) -> bool:
         """Check whether the run used the correct contract."""
@@ -243,7 +322,8 @@ class Adjudicator:
             path = contained_path(evidence_dir / "outputs", relative)
             if not path.is_file():
                 return ScientificVerdict.INCONCLUSIVE
-            observations = json.loads(path.read_text())
+            from expcon.verification.policy import strict_json
+            observations = strict_json(path.read_bytes())
             if not isinstance(observations, dict):
                 return ScientificVerdict.INCONCLUSIVE
             return self._evaluate_metrics(observations, run)
