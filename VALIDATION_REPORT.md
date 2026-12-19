@@ -36,6 +36,10 @@ The [local CPU regression](docs/validation/cpu-control.json) used a fixed 256-ex
 
 The [three-run archive example](docs/validation/campaign-example.json) referenced 691,560 logical bytes. Unique objects consumed 654,735 payload bytes plus 27,486 bytes of manifests. File blocks were 983,040 bytes on this filesystem. Each source inventory covered 89 files. No original file changed and no original was deleted. Deduplication of payloads therefore establishes no net disk saving in a copy-only export. No extrapolation to the private archive is warranted.
 
+### Recovery across workspace paths
+
+An [additional study](docs/validation/relocation.md) followed a failed migration control. A damaged copy could borrow the original workspace's evidence. Selection now resolves the retained run and version strictly inside the current workspace. The relocated v1 fixture, six-run CPU study and all 24 retained graph blocks passed. Independently corrupted CPU copies failed. Across two separate archive stores the 24 exports referenced 137,161,164 logical bytes and wrote 32,920,913 unique object bytes. Repeating each export wrote zero additional object bytes. All 24 manifests were verified from archive-only copies. This does not test full environment restoration. [Protocol](docs/validation/relocation-amendment.md) · [machine-readable observations](docs/validation/relocation-report.json).
+
 ## E12 · Paired results
 
 A volatile controller and B JSONL accept positive producer estimates. C and D recompute the witness independently. D adds an explicit campaign and a harness that coalesces repeated designs. Each graph got the same five proposals, CPU workload, starting information, deterministic proposer, 120-second arm limit, no language model or model tokens, and a process restart after the first proposal. Arm order was shuffled per seed. The outer controller registered and adjudicated each comparison. An independent program enumerated all 16 ordered subsets of the four interior vertices. All 48 arms completed. No time-to-discovery values were censored.
