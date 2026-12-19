@@ -38,7 +38,8 @@ For a DRAFT, you may implement code, repair non-scientific bugs, run tests,
 propose parameters, and update the draft contract. Freeze only after validation.
 
 ```bash
-expcon freeze <experiment>
+expcon preflight <experiment> --json
+expcon freeze <experiment> --expect <reviewed_bundle_id>
 ```
 
 For a FROZEN experiment, run `expcon diff <experiment> --json` before bundling
@@ -49,7 +50,7 @@ For a clean frozen experiment, follow this sequence.
 
 ```bash
 expcon bundle <experiment>
-expcon verify-bundle <bundle>
+expcon verify-bundle <bundle> --expect <reviewed_bundle_id>
 expcon run <experiment> --backend <backend>
 expcon status <run> --json
 expcon fetch <run>

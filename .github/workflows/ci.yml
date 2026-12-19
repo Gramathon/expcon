@@ -34,7 +34,7 @@ jobs:
           enable-cache: false
       - name: Install locked environment and check consistency
         run: |
-          uv sync --locked --group dev
+          uv sync --locked --group dev --python "$(command -v python)"
           uv pip check
       - name: Static quality (full lint/types; documented format scope)
         run: uv run --no-sync python -B tools/check_quality.py

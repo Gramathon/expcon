@@ -221,6 +221,23 @@ def create(directory, evidence, tag):
         and pi_build["builds"] == [assets[pi], assets[pi]],
         "Pi repeat build",
     )
+    # Publish only version numbers. Raw build logs may include absolute paths.
+    uv = re.match(r"uv (\d+\.\d+\.\d+)(?:\s|$)", build["uv"])
+    require(
+        uv is not None
+        and re.fullmatch(r"3\.12\.\d+", build["python"])
+        and re.fullmatch(r"v\d+\.\d+\.\d+", pi_build["node"])
+        and re.fullmatch(r"\d+\.\d+\.\d+", pi_build["npm"])
+        and build["source_date_epoch"] == 1767225600,
+        "builder versions",
+    )
+    builders = {
+        "python": build["python"],
+        "uv": uv[1],
+        "source_date_epoch": build["source_date_epoch"],
+        "node": pi_build["node"],
+        "npm": pi_build["npm"],
+    }
     reports = {}
     for label in PYTHONS:
         reports["tests-" + label] = test_gate(evidence, label)
@@ -263,6 +280,7 @@ def create(directory, evidence, tag):
         "run_id": os.environ.get("GITHUB_RUN_ID"),
         "reports": reports,
         "artifacts": assets,
+        "builders": builders,
         "repeat_builds": {
             "python": 2,
             "pi": 2,

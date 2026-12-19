@@ -108,10 +108,13 @@ def build(work, revision, version):
     for key in ("PYTHONPATH", "UV_PROJECT_ENVIRONMENT", "VIRTUAL_ENV"):
         env.pop(key, None)
     command = ["uv", "build", "--no-sources", "--python", sys.executable]
+    # The build backend derives wheel member modes from staged files. Restrict
+    # this default to the child inside the private temporary build directory.
     subprocess.run(
         [*command, "--sdist", "--out-dir", str(work / "raw")],
         cwd=source,
         env=env,
+        umask=0o022,
         check=True,
     )
     (original,) = (work / "raw").glob("*.tar.gz")
@@ -121,6 +124,7 @@ def build(work, revision, version):
         [*command, str(sdist), "--wheel", "--out-dir", str(output)],
         cwd=work,
         env=env,
+        umask=0o022,
         check=True,
     )
     (wheel,) = output.glob("*.whl")

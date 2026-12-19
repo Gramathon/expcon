@@ -46,6 +46,10 @@ def main():
             not Path(n).is_absolute() and ".." not in Path(n).parts for n in names
         )
         assert required <= names, required - names
+        for entry in archive.infolist():
+            if entry.filename.startswith(("expcon/", "expcon_mcp/")):
+                if (entry.external_attr >> 16) & 0o777 != 0o644:
+                    raise ValueError("Unexpected wheel file mode: " + entry.filename)
         assert not any("__pycache__" in n or n.endswith(".pyc") for n in names)
         (metadata_name,) = (n for n in names if n.endswith(".dist-info/METADATA"))
         metadata = email.parser.BytesParser().parsebytes(archive.read(metadata_name))

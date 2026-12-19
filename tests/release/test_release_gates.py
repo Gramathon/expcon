@@ -78,12 +78,25 @@ def fixture_reports(release, evidence, command, current):
     write(
         evidence,
         "python-dist/build-report.json",
-        {"status": "PASS", "source_commit": sha, "builds": [binaries, binaries]},
+        {
+            "status": "PASS",
+            "source_commit": sha,
+            "builds": [binaries, binaries],
+            "python": "3.12.13",
+            "uv": "uv 0.12.5 (PRIVATE-DIAGNOSTICS)",
+            "source_date_epoch": 1767225600,
+        },
     )
     write(
         evidence,
         "pi-package/build-report.json",
-        {"status": "PASS", "source_commit": sha, "builds": [digest, digest]},
+        {
+            "status": "PASS",
+            "source_commit": sha,
+            "builds": [digest, digest],
+            "node": "v22.23.5",
+            "npm": "10.9.9",
+        },
     )
     version = current["python"]
     for label in ("3.10", "3.11", "3.12"):
@@ -191,7 +204,18 @@ def fixture_reports(release, evidence, command, current):
 
 @pytest.mark.parametrize(
     "gate",
-    ["arbitrary", "source", "wheel", "cpu", "install", "demo", "test", "pi", "replay"],
+    [
+        "arbitrary",
+        "source",
+        "builder",
+        "wheel",
+        "cpu",
+        "install",
+        "demo",
+        "test",
+        "pi",
+        "replay",
+    ],
 )
 def test_release_refuses_missing_or_negative_evidence(release_inputs, gate):
     release, evidence, command, _ = release_inputs
@@ -199,6 +223,10 @@ def test_release_refuses_missing_or_negative_evidence(release_inputs, gate):
         fixture_reports(*release_inputs)
     if gate == "source":
         write(evidence, "python-dist/build-report.json", {"status": "FAIL"})
+    if gate == "builder":
+        name = "pi-package/build-report.json"
+        build = json.loads((evidence / name).read_text())
+        write(evidence, name, {**build, "node": "PRIVATE-DIAGNOSTICS"})
     if gate == "wheel":
         next(release.glob("*.whl")).write_bytes(b"changed")
     if gate == "cpu":
@@ -238,6 +266,10 @@ def test_manifest_covers_exact_payload_and_refuses_rerun(release_inputs):
     subprocess.run(command, check=True)
     assert (
         "PRIVATE-DIAGNOSTICS" not in (release / "validation-summary.json").read_text()
+    )
+    assert (
+        json.loads((release / "validation-summary.json").read_text())["builders"]["uv"]
+        == "0.12.5"
     )
     for line in (release / "SHA256SUMS").read_text().splitlines():
         digest, name = line.split("  ")

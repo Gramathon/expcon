@@ -583,13 +583,14 @@ def validate_cmd(experiment, as_json):
 
 @click.command()
 @click.argument("experiment")
+@click.option("--expect", "expected_bundle_id", help="Require the exact bundle_id from reviewed preflight.")
 @click.option("--json", "as_json", is_flag=True, help="Output as JSON")
-def freeze_cmd(experiment, as_json):
+def freeze_cmd(experiment, expected_bundle_id, as_json):
     """Freeze an experiment: validate, resolve, compute identities, write lock."""
     exp_path = _resolve_experiment(experiment)
     workspace_root = find_workspace_root(exp_path.parent)
     try:
-        result = freeze_experiment(exp_path, workspace_root)
+        result = freeze_experiment(exp_path, workspace_root, expected_bundle_id=expected_bundle_id)
         _output(result, as_json)
     except Exception as exc:
         _output({"status": "ERROR", "error": str(exc)}, as_json)
@@ -681,14 +682,15 @@ def preflight_cmd(experiment, input_bindings, environment_bindings, as_json):
 
 @click.command(name="verify-bundle")
 @click.argument("bundle")
+@click.option("--expect", "expected_bundle_id", help="Require the reviewed bundle ID from preflight or a retained lock.")
 @click.option("--json", "as_json", is_flag=True, help="Output as JSON")
-def verify_bundle_cmd(bundle, as_json):
+def verify_bundle_cmd(bundle, expected_bundle_id, as_json):
     """Verify a bundle's integrity."""
     bundle_path = Path(bundle).resolve()
     if not bundle_path.exists():
         bundle_path = _resolve_experiment(bundle) / "bundle"
 
-    verifier = BundleVerifier(bundle_path)
+    verifier = BundleVerifier(bundle_path, expected_bundle_id=expected_bundle_id)
     result = verifier.verify()
     _output(result, as_json)
     if result["status"] != "PASS":

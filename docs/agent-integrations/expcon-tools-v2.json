@@ -1,0 +1,903 @@
+{
+  "capabilities": {
+    "campaign_backends": [
+      "local"
+    ],
+    "campaign_schemas": [
+      1
+    ],
+    "checker_installation": "operator-only",
+    "execution_boundary": "trusted-host",
+    "experiment_schemas": [
+      1,
+      2
+    ],
+    "local_runtime": {
+      "default_stage_seconds": 300,
+      "limit_field": "execution.max_runtime_seconds",
+      "manual_stop": true
+    },
+    "review_protocols": [
+      "expcon-review-v1"
+    ],
+    "tool_schema": "expcon-tools-v2"
+  },
+  "tools": {
+    "artifact_read": {
+      "inputSchema": {
+        "properties": {
+          "artifact_id": {
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "limit": {
+            "default": 8192,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "artifact_id"
+        ],
+        "title": "artifact_readArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "artifact_readDictOutput",
+        "type": "object"
+      }
+    },
+    "bundle_verify": {
+      "inputSchema": {
+        "properties": {
+          "bundle": {
+            "title": "Bundle",
+            "type": "string"
+          },
+          "expected_bundle_id": {
+            "title": "Expected Bundle Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bundle",
+          "expected_bundle_id"
+        ],
+        "title": "bundle_verifyArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "bundle_verifyDictOutput",
+        "type": "object"
+      }
+    },
+    "campaign_checkpoint": {
+      "inputSchema": {
+        "properties": {
+          "campaign_id": {
+            "title": "Campaign Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campaign_id"
+        ],
+        "title": "campaign_checkpointArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "campaign_checkpointDictOutput",
+        "type": "object"
+      }
+    },
+    "campaign_inspect": {
+      "inputSchema": {
+        "properties": {
+          "campaign_id": {
+            "title": "Campaign Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campaign_id"
+        ],
+        "title": "campaign_inspectArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "campaign_inspectDictOutput",
+        "type": "object"
+      }
+    },
+    "campaign_prepare": {
+      "inputSchema": {
+        "properties": {
+          "plan": {
+            "additionalProperties": true,
+            "title": "Plan",
+            "type": "object"
+          }
+        },
+        "required": [
+          "plan"
+        ],
+        "title": "campaign_prepareArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "campaign_prepareDictOutput",
+        "type": "object"
+      }
+    },
+    "campaign_register": {
+      "inputSchema": {
+        "properties": {
+          "expected_plan_id": {
+            "title": "Expected Plan Id",
+            "type": "string"
+          },
+          "plan": {
+            "additionalProperties": true,
+            "title": "Plan",
+            "type": "object"
+          }
+        },
+        "required": [
+          "plan",
+          "expected_plan_id"
+        ],
+        "title": "campaign_registerArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "campaign_registerDictOutput",
+        "type": "object"
+      }
+    },
+    "campaign_run": {
+      "inputSchema": {
+        "properties": {
+          "arm": {
+            "title": "Arm",
+            "type": "string"
+          },
+          "campaign_id": {
+            "title": "Campaign Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campaign_id",
+          "arm"
+        ],
+        "title": "campaign_runArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "campaign_runDictOutput",
+        "type": "object"
+      }
+    },
+    "expcon_doctor": {
+      "inputSchema": {
+        "properties": {},
+        "title": "expcon_doctorArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "expcon_doctorDictOutput",
+        "type": "object"
+      }
+    },
+    "expcon_schema": {
+      "inputSchema": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "expcon_schemaArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "expcon_schemaDictOutput",
+        "type": "object"
+      }
+    },
+    "experiment_adjudicate": {
+      "inputSchema": {
+        "properties": {
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "experiment_adjudicateArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "experiment_adjudicateDictOutput",
+        "type": "object"
+      }
+    },
+    "experiment_artifacts": {
+      "inputSchema": {
+        "properties": {
+          "limit": {
+            "default": 50,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "experiment_artifactsArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "experiment_artifactsDictOutput",
+        "type": "object"
+      }
+    },
+    "experiment_bundle": {
+      "inputSchema": {
+        "properties": {
+          "experiment": {
+            "title": "Experiment",
+            "type": "string"
+          }
+        },
+        "required": [
+          "experiment"
+        ],
+        "title": "experiment_bundleArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "experiment_bundleDictOutput",
+        "type": "object"
+      }
+    },
+    "experiment_compare": {
+      "inputSchema": {
+        "properties": {
+          "candidate": {
+            "title": "Candidate",
+            "type": "string"
+          },
+          "output": {
+            "title": "Output",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference",
+          "candidate",
+          "output"
+        ],
+        "title": "experiment_compareArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "experiment_compareDictOutput",
+        "type": "object"
+      }
+    },
+    "experiment_diff": {
+      "inputSchema": {
+        "properties": {
+          "experiment": {
+            "title": "Experiment",
+            "type": "string"
+          }
+        },
+        "required": [
+          "experiment"
+        ],
+        "title": "experiment_diffArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "experiment_diffDictOutput",
+        "type": "object"
+      }
+    },
+    "experiment_events": {
+      "inputSchema": {
+        "properties": {
+          "limit": {
+            "default": 50,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "experiment_eventsArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "experiment_eventsDictOutput",
+        "type": "object"
+      }
+    },
+    "experiment_fetch": {
+      "inputSchema": {
+        "properties": {
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "experiment_fetchArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "experiment_fetchDictOutput",
+        "type": "object"
+      }
+    },
+    "experiment_freeze": {
+      "inputSchema": {
+        "properties": {
+          "expected_candidate_id": {
+            "title": "Expected Candidate Id",
+            "type": "string"
+          },
+          "experiment": {
+            "title": "Experiment",
+            "type": "string"
+          }
+        },
+        "required": [
+          "experiment",
+          "expected_candidate_id"
+        ],
+        "title": "experiment_freezeArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "experiment_freezeDictOutput",
+        "type": "object"
+      }
+    },
+    "experiment_init": {
+      "inputSchema": {
+        "properties": {
+          "contract": {
+            "additionalProperties": true,
+            "title": "Contract",
+            "type": "object"
+          },
+          "experiment": {
+            "title": "Experiment",
+            "type": "string"
+          }
+        },
+        "required": [
+          "experiment",
+          "contract"
+        ],
+        "title": "experiment_initArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "experiment_initDictOutput",
+        "type": "object"
+      }
+    },
+    "experiment_inspect": {
+      "inputSchema": {
+        "properties": {
+          "experiment": {
+            "title": "Experiment",
+            "type": "string"
+          }
+        },
+        "required": [
+          "experiment"
+        ],
+        "title": "experiment_inspectArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "experiment_inspectDictOutput",
+        "type": "object"
+      }
+    },
+    "experiment_list": {
+      "inputSchema": {
+        "properties": {
+          "limit": {
+            "default": 50,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "title": "Offset",
+            "type": "integer"
+          }
+        },
+        "title": "experiment_listArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "experiment_listDictOutput",
+        "type": "object"
+      }
+    },
+    "experiment_preflight": {
+      "inputSchema": {
+        "properties": {
+          "experiment": {
+            "title": "Experiment",
+            "type": "string"
+          },
+          "inputs": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Inputs"
+          }
+        },
+        "required": [
+          "experiment"
+        ],
+        "title": "experiment_preflightArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "experiment_preflightDictOutput",
+        "type": "object"
+      }
+    },
+    "experiment_resources": {
+      "inputSchema": {
+        "properties": {
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "experiment_resourcesArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "experiment_resourcesDictOutput",
+        "type": "object"
+      }
+    },
+    "experiment_result": {
+      "inputSchema": {
+        "properties": {
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "experiment_resultArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "experiment_resultDictOutput",
+        "type": "object"
+      }
+    },
+    "experiment_review": {
+      "inputSchema": {
+        "properties": {
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "experiment_reviewArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "experiment_reviewDictOutput",
+        "type": "object"
+      }
+    },
+    "experiment_run": {
+      "inputSchema": {
+        "properties": {
+          "backend": {
+            "default": "local",
+            "title": "Backend",
+            "type": "string"
+          },
+          "experiment": {
+            "title": "Experiment",
+            "type": "string"
+          },
+          "idempotency_key": {
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "inputs": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Inputs"
+          },
+          "kernel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Kernel"
+          }
+        },
+        "required": [
+          "experiment",
+          "idempotency_key"
+        ],
+        "title": "experiment_runArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "experiment_runDictOutput",
+        "type": "object"
+      }
+    },
+    "experiment_status": {
+      "inputSchema": {
+        "properties": {
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "experiment_statusArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "experiment_statusDictOutput",
+        "type": "object"
+      }
+    },
+    "experiment_stop": {
+      "inputSchema": {
+        "properties": {
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "experiment_stopArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "experiment_stopDictOutput",
+        "type": "object"
+      }
+    },
+    "experiment_submit": {
+      "inputSchema": {
+        "properties": {
+          "draft_directory": {
+            "title": "Draft Directory",
+            "type": "string"
+          },
+          "expected_candidate_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected Candidate Id"
+          }
+        },
+        "required": [
+          "draft_directory"
+        ],
+        "title": "experiment_submitArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "experiment_submitDictOutput",
+        "type": "object"
+      }
+    },
+    "experiment_validate": {
+      "inputSchema": {
+        "properties": {
+          "experiment": {
+            "title": "Experiment",
+            "type": "string"
+          }
+        },
+        "required": [
+          "experiment"
+        ],
+        "title": "experiment_validateArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "experiment_validateDictOutput",
+        "type": "object"
+      }
+    },
+    "experiment_verify": {
+      "inputSchema": {
+        "properties": {
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "title": "experiment_verifyArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "experiment_verifyDictOutput",
+        "type": "object"
+      }
+    },
+    "research_history": {
+      "inputSchema": {
+        "properties": {
+          "limit": {
+            "default": 50,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "title": "Offset",
+            "type": "integer"
+          }
+        },
+        "title": "research_historyArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "research_historyDictOutput",
+        "type": "object"
+      }
+    },
+    "research_prior": {
+      "inputSchema": {
+        "properties": {
+          "experiment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Experiment"
+          },
+          "family": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Family"
+          },
+          "limit": {
+            "default": 20,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "title": "Offset",
+            "type": "integer"
+          }
+        },
+        "title": "research_priorArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "research_priorDictOutput",
+        "type": "object"
+      }
+    },
+    "research_propose": {
+      "inputSchema": {
+        "properties": {
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Details"
+          },
+          "hypothesis": {
+            "title": "Hypothesis",
+            "type": "string"
+          }
+        },
+        "required": [
+          "hypothesis"
+        ],
+        "title": "research_proposeArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "research_proposeDictOutput",
+        "type": "object"
+      }
+    },
+    "research_record_decision": {
+      "inputSchema": {
+        "properties": {
+          "details": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Details"
+          },
+          "interpretation": {
+            "title": "Interpretation",
+            "type": "string"
+          },
+          "referenced_runs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Referenced Runs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "interpretation",
+          "referenced_runs"
+        ],
+        "title": "research_record_decisionArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "research_record_decisionDictOutput",
+        "type": "object"
+      }
+    }
+  }
+}

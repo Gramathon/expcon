@@ -18,6 +18,18 @@ async def test_e11_all_prior_tool_signatures_and_operator_boundary(tmp_path):
     snapshot = Path(__file__).parents[1] / "mcp/fixtures/inputs-v0.2.0.json"
     old = json.loads(snapshot.read_text())
     tools = {t.name: t.inputSchema for t in await server.list_tools()}
+    catalog = json.loads(
+        (
+            Path(__file__).parents[2] / "docs/agent-integrations/expcon-tools-v2.json"
+        ).read_text()
+    )
+    assert catalog["tools"] == {
+        t.name: {"inputSchema": t.inputSchema, "outputSchema": t.outputSchema}
+        for t in await server.list_tools()
+    }
+    assert (
+        catalog["capabilities"] == (await invoke(server, "expcon_doctor"))["protocol"]
+    )
     assert len(old) == 23
     assert {name: tools[name] for name in old} == old
     assert set(tools) - set(old) == {
@@ -168,3 +180,34 @@ def test_e11_cli_campaign_and_operator_provisioning(study, monkeypatch):
     assert call("campaign", "inspect", "routes")["eligible"] == ["base"]
     assert call("campaign", "checkpoint", "routes")["attempts"] == 0
     assert call("campaign", "run", "routes", "base")["status"] == "COMPLETED"
+
+
+def test_e11_cli_freeze_and_verification_bind_reviewed_candidate(study, monkeypatch):
+    monkeypatch.chdir(study.root)
+    ref = "experiments/best"
+    study.service.init(ref, study.contract())
+    cli = CliRunner()
+
+    def step(*args, expected=0):
+        study.service.validate(ref)
+        result = cli.invoke(main, [*args, "--json"])
+        assert result.exit_code == expected, result.output
+        return json.loads(result.output)
+
+    assert study.service.inspect(ref)["state"] == "DRAFT"
+    first = step("preflight", ref)["bundle_id"]
+    producer = study.root / "producer.py"
+    producer.write_text(producer.read_text() + "\n# revised before freeze\n")
+    mismatch = step("freeze", ref, "--expect", first, expected=1)
+    assert "CANDIDATE_CHANGED" in mismatch["error"]
+    assert not (study.root / ref / "contract.lock.json").exists()
+    reviewed = step("preflight", ref)["bundle_id"]
+    assert first != reviewed == study.service.preflight(ref)["candidate_id"]
+    step("freeze", ref, "--expect", reviewed)
+    assert not step("diff", ref)["divergence_detected"]
+    bundle = step("bundle", ref)
+    assert bundle["bundle_id"] == reviewed
+    wrong = step("verify-bundle", bundle["bundle_path"], "--expect", first, expected=1)
+    assert wrong["status"] == "FAIL" and not wrong["trusted_identity"]
+    verified = step("verify-bundle", bundle["bundle_path"], "--expect", reviewed)
+    assert verified["status"] == "PASS" and verified["trusted_identity"]

@@ -83,10 +83,13 @@ def request_stop(root: Path, run_id: str) -> dict[str, Any]:
         status = runtime_status(directory)
         if previous.is_file():
             request = json.loads(previous.read_bytes())
+            # A deadline may already have fired while the worker was draining
+            # the stopped process. The worker's recorded outcome takes precedence.
+            outcome = status.get("outcome")
             return {
                 **request,
-                "status": "CANCELLED"
-                if status.get("outcome") == "CANCELLED"
+                "status": outcome
+                if outcome in {"CANCELLED", "TIMED_OUT"}
                 else "STOP_REQUESTED",
             }
         if (

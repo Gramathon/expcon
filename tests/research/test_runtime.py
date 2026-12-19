@@ -240,3 +240,22 @@ def test_e13_unknown_and_remote_stop_refused(study):
     with pytest.raises(ValueError, match="STOP_REQUIRES_LOCAL"):
         study.service.stop(run.run_id)
     assert not list(Path(study.root).rglob("stop-request.json"))
+
+
+def test_e13_stop_racing_timeout_observes_selected_outcome(study):
+    from expcon.runner.runtime import LocalRuntime
+
+    run = study.service.lifecycle.create_run("Timing", "v001", "local")
+    directory = study.service.lifecycle.run_dir(run.run_id)
+    runtime = LocalRuntime(
+        directory, {"allowed_backends": ["local"], "max_runtime_seconds": 10}
+    )
+    # The worker detected the deadline but has not finished draining its child.
+    assert not runtime.check(deadline=runtime.started)
+    request = study.service.stop(run.run_id)
+    assert request["status"] == "STOP_REQUESTED"
+    observed = runtime.finish(False)
+    assert observed["outcome"] == "TIMED_OUT" and observed["stop_requested"]
+    retry = study.service.stop(run.run_id)
+    assert retry["requested_at"] == request["requested_at"]
+    assert retry["status"] == "TIMED_OUT"

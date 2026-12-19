@@ -33,7 +33,7 @@ jobs:
           version: "0.12.5"
           enable-cache: false
       - name: Install locked CPU control environment
-        run: uv sync --locked --group dev
+        run: uv sync --locked --group dev --python "$(command -v python)"
       - name: Actual model, positive/negative outcomes, corruption and replay
         run: |
           mkdir -p "$RUNNER_TEMP/research"

@@ -26,6 +26,18 @@ async def main():
                 await client.initialize()
                 tools = await client.list_tools()
                 names = {t.name for t in tools.tools}
+                snapshot = (
+                    Path(__file__).resolve().parents[2]
+                    / "docs/agent-integrations/expcon-tools-v2.json"
+                )
+                catalog = json.loads(snapshot.read_text())
+                assert catalog["tools"] == {
+                    tool.name: {
+                        "inputSchema": tool.inputSchema,
+                        "outputSchema": tool.outputSchema,
+                    }
+                    for tool in tools.tools
+                }
                 assert {
                     "experiment_freeze",
                     "experiment_review",
@@ -43,6 +55,7 @@ async def main():
                 assert data["version"] == version("expcon")
                 assert data["workspace"] == workspace
                 assert data["protocol"]["tool_schema"] == "expcon-tools-v2"
+                assert data["protocol"] == catalog["capabilities"]
                 schema = await client.call_tool(
                     "expcon_schema", {"name": "campaign-v1"}
                 )

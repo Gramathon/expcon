@@ -47,9 +47,12 @@ def main():
                         cwd=ROOT,
                     )
                 )
+                # npm stores the mode read from disk, including the caller's umask.
+                path.chmod(0o644)
             subprocess.run(
                 ["npm", "pack", "--ignore-scripts", "--json"],
                 cwd=source,
+                umask=0o022,
                 check=True,
                 capture_output=True,
             )

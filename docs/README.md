@@ -12,4 +12,4 @@
 | Read the case study | [Long-horizon algorithm discovery](../SANTA_CASE_STUDY.md), [artifact observations](../SANTA_RESEARCH_LESSONS.md), [engineering article](case-studies/independent-control.md), [related work](../RELATED_WORK.md) |
 | Review a release | [Baseline](../BASELINE_AUDIT.md), [decisions](../ARCHITECTURE_DECISIONS.md), [roadmap](../RELEASE_ROADMAP.md), [release notes](../RELEASE_NOTES.md), [migration](../MIGRATION_GUIDE.md), [readiness](../RELEASE_READINESS.md), [build and verification](RELEASING.md) |
 
-Use the [packaged schemas](../src/expcon/resources/schemas) for current contracts. Files under `recovery/`, earlier status reports and the [v0.1 checksums](validation/v0.1.0.SHA256SUMS) describe historical snapshots. Their version and test counts do not describe this candidate.
+[Choose the matching packaged schema](../schemas/README.md) for current contracts. Files under `recovery/`, earlier status reports and the [v0.1 checksums](validation/v0.1.0.SHA256SUMS) describe historical snapshots. Their version and test counts do not describe this candidate.

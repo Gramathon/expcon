@@ -23,6 +23,7 @@ def check(path):
         for member in archive.getmembers():
             if (
                 not member.isfile()
+                or member.mode != 0o644
                 or not member.name.startswith("package/")
                 or ".." in Path(member.name).parts
                 or "node_modules" in Path(member.name).parts
