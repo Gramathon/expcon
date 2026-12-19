@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import platform
 import runpy
 import subprocess
 import sys
@@ -11,6 +12,16 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 VERSION = runpy.run_path(str(ROOT / "tools/release/version.py"))
+
+
+def test_release_run_identity(request, record_testsuite_property):
+    """Bind the actual test process and selected case count to the JUnit report."""
+    revision = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], text=True, cwd=ROOT
+    ).strip()
+    record_testsuite_property("source_commit", revision)
+    record_testsuite_property("python", platform.python_version())
+    record_testsuite_property("selected", len(request.session.items))
 
 
 def test_version_gate_rejects_mismatches_and_syncs_rc(tmp_path):
@@ -100,12 +111,23 @@ def fixture_reports(release, evidence, command, current):
     )
     version = current["python"]
     for label in ("3.10", "3.11", "3.12"):
-        cases = "".join(
-            f'<testcase name="test_e{i:02d}_fixture"/>' for i in range(1, 14)
+        runtime = label + ".12"
+        cases = [
+            f'<testcase classname="tests.research.test_fake" name="test_e{i:02d}_fixture"/>'
+            for i in range(1, 14)
+        ]
+        for test_file in sorted((ROOT / "tests").rglob("test_*.py")):
+            module = ".".join(test_file.relative_to(ROOT).with_suffix("").parts)
+            cases.append(f'<testcase classname="{module}" name="test_included"/>')
+        suite = (
+            f'<testsuite tests="{len(cases)}" errors="0" failures="0" skipped="0">'
+            f'<properties><property name="source_commit" value="{sha}"/>'
+            f'<property name="python" value="{runtime}"/>'
+            f'<property name="selected" value="{len(cases)}"/></properties>'
+            + "".join(cases)
+            + "</testsuite>"
         )
-        write(
-            evidence, f"validation-{label}/junit.xml", f"<testsuite>{cases}</testsuite>"
-        )
+        write(evidence, f"validation-{label}/junit.xml", suite)
         write(
             evidence,
             f"validation-{label}/coverage.json",
@@ -127,7 +149,7 @@ def fixture_reports(release, evidence, command, current):
                         },
                         "python": label,
                         "events": [{"returncode": 0, "stderr": "PRIVATE-DIAGNOSTICS"}],
-                        "runtime": {"python": label + ".12", "version": version},
+                        "runtime": {"python": runtime, "version": version},
                         "skill_version": version,
                         "demo": {
                             "independent_replay": "PASS",
@@ -148,13 +170,33 @@ def fixture_reports(release, evidence, command, current):
                 ],
             },
         )
-        write(evidence, f"cpu-study-{label}/studies/one/validation.json", "{}")
+
+        def digest_file(path):
+            return hashlib.sha256(path.read_bytes()).hexdigest()
+
+        study = {
+            "status": "PASSED",
+            "runtime": {"python": runtime + " (test fixture)"},
+            "controller_source_manifest": {
+                str(path.relative_to(ROOT)): digest_file(path)
+                for path in (ROOT / "src/expcon").rglob("*.py")
+            },
+            "validation_harness_sha256": digest_file(
+                ROOT / "tools/validation/run_study.py"
+            ),
+            "protocol_sha256": digest_file(
+                ROOT / "tools/validation/workload/protocol.json"
+            ),
+            "runs": [{"run_id": str(i)} for i in range(6)],
+        }
+        path = f"cpu-study-{label}/studies/one/validation.json"
+        write(evidence, path, study)
         write(
             evidence,
             f"cpu-study-{label}/independent.json",
             {
                 "status": "PASS",
-                "study_sha256": hashlib.sha256(b"{}").hexdigest(),
+                "study_sha256": digest_file(evidence / path),
                 "runs": [
                     {
                         "anchored": True,
@@ -210,6 +252,15 @@ def fixture_reports(release, evidence, command, current):
         "builder",
         "wheel",
         "cpu",
+        "cpu_interpreter",
+        "cpu_source",
+        "cpu_run",
+        "cpu_harness",
+        "cpu_protocol",
+        "suite_interpreter",
+        "suite_commit",
+        "suite_missing_module",
+        "suite_truncated",
         "install",
         "demo",
         "test",
@@ -233,6 +284,42 @@ def test_release_refuses_missing_or_negative_evidence(release_inputs, gate):
         write(
             evidence, "cpu-study-3.11/studies/one/validation.json", '{"changed":true}'
         )
+    if gate.startswith("cpu_"):
+        path = evidence / "cpu-study-3.11/studies/one/validation.json"
+        study = json.loads(path.read_bytes())
+        if gate == "cpu_interpreter":
+            study["runtime"]["python"] = "3.10.12"
+        elif gate == "cpu_source":
+            study["controller_source_manifest"]["src/expcon/__init__.py"] = "0" * 64
+        elif gate == "cpu_run":
+            study["runs"][2]["run_id"] = "unrelated"
+        elif gate == "cpu_harness":
+            study["validation_harness_sha256"] = "0" * 64
+        elif gate == "cpu_protocol":
+            study["protocol_sha256"] = "0" * 64
+        path.write_text(json.dumps(study))
+        # The report can be genuine but still describe a different build or job.
+        independent = evidence / "cpu-study-3.11/independent.json"
+        recorded = json.loads(independent.read_bytes())
+        recorded["study_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+        independent.write_text(json.dumps(recorded))
+    if gate.startswith("suite_"):
+        path = evidence / "validation-3.10/junit.xml"
+        old = path.read_text()
+        if gate == "suite_interpreter":
+            changed = old.replace("3.10.12", "3.11.12")
+        elif gate == "suite_commit":
+            changed = old.replace(
+                'name="source_commit" value="', 'name="source_commit" value="wrong'
+            )
+        elif gate == "suite_missing_module":
+            changed = old.replace(
+                'tests.research.test_verification"', 'tests.research.test_fake"'
+            )
+        elif gate == "suite_truncated":
+            changed = old.replace('name="selected" value="', 'name="selected" value="1')
+        assert old != changed
+        path.write_text(changed)
     if gate in ("install", "demo"):
         path = evidence / "package-3.10/package-report.json"
         data = json.loads(path.read_text())

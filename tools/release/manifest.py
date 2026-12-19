@@ -12,7 +12,7 @@ import subprocess
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from version import check
+from version import ROOT, check
 
 PYTHONS = ("3.10", "3.11", "3.12")
 DEMO = [["QUARANTINED", "INCONCLUSIVE"], ["AGREED", "SUPPORTED"]]
@@ -50,10 +50,25 @@ def document(root, name):
     return data
 
 
-def test_gate(evidence, label):
+def test_gate(evidence, label, revision, runtime):
     name = f"validation-{label}/junit.xml"
     junit = report(evidence, name)
-    cases = ET.parse(junit).findall(".//testcase")
+    (suite,) = ET.parse(junit).iter("testsuite")
+    cases = suite.findall("testcase")
+    props = suite.findall("properties/property")
+    values = {p.get("name"): p.get("value") for p in props}
+    require(
+        len(values) == len(props)
+        and values.get("source_commit") == revision
+        and values.get("python") == runtime
+        and values.get("selected") == suite.get("tests") == str(len(cases))
+        and suite.get("errors") == suite.get("failures") == "0",
+        name,
+    )
+    classes = {case.get("classname", "") for case in cases}
+    for file in (ROOT / "tests").rglob("test_*.py"):
+        module = ".".join(file.relative_to(ROOT).with_suffix("").parts)
+        require(any(c == module or c.startswith(module + ".") for c in classes), module)
     skipped = []
     passed = set()
     for case in cases:
@@ -68,20 +83,25 @@ def test_gate(evidence, label):
             skipped.append(test)
         elif hit := re.match(r"test_e(\d{2})_", test):
             passed.add(int(hit[1]))
-    require(set(range(1, 14)) <= passed, name)
+    require(
+        set(range(1, 14)) <= passed and suite.get("skipped") == str(len(skipped)),
+        name,
+    )
     coverage = document(evidence, f"validation-{label}/coverage.json")["totals"]
     require(
         0 < coverage["percent_covered"] <= 100 and coverage["num_branches"] > 0, name
     )
     return {
+        "runtime": runtime,
         "passed": len(cases) - len(skipped),
         "skipped": len(skipped),
         "junit_sha256": digest(junit),
+        "coverage_sha256": digest(evidence / f"validation-{label}/coverage.json"),
         "coverage_percent": float(coverage["percent_covered"]),
     }
 
 
-def cpu_gate(evidence, label):
+def cpu_gate(evidence, label, runtime):
     name = f"cpu-study-{label}/independent.json"
     data = document(evidence, name)
     require(data["status"] == "PASS", name)
@@ -94,6 +114,23 @@ def cpu_gate(evidence, label):
     )
     rows = data["runs"]
     require(len(rows) == 6 and len({r["run_id"] for r in rows}) == 6, name)
+    study = document(evidence, str(sources[0].relative_to(evidence)))
+    # A correctly hashed, independently scored report can still be for another build.
+    require(
+        study["status"] == "PASSED"
+        and study["runtime"]["python"].split()[0] == runtime
+        and study["controller_source_manifest"]
+        == {
+            str(path.relative_to(ROOT)): digest(path)
+            for path in (ROOT / "src/expcon").rglob("*.py")
+        }
+        and study["validation_harness_sha256"]
+        == digest(ROOT / "tools/validation/run_study.py")
+        and study["protocol_sha256"]
+        == digest(ROOT / "tools/validation/workload/protocol.json")
+        and [r["run_id"] for r in study["runs"]] == [r["run_id"] for r in rows],
+        name,
+    )
     verdicts = [r["independent_verdict"] for r in rows]
     require(verdicts == ["SUPPORTED"] * 5 + ["NOT_SUPPORTED"], name)
     require(
@@ -107,6 +144,7 @@ def cpu_gate(evidence, label):
     )
     return {
         "status": "PASS",
+        "runtime": runtime,
         "anchored_runs": 6,
         "supported": 5,
         "not_supported": 1,
@@ -240,11 +278,10 @@ def create(directory, evidence, tag):
     }
     reports = {}
     for label in PYTHONS:
-        reports["tests-" + label] = test_gate(evidence, label)
-        reports["cpu-" + label] = cpu_gate(evidence, label)
-        reports["package-" + label] = package_gate(
-            evidence, label, version, assets[wheel], assets[sdist]
-        )
+        package = package_gate(evidence, label, version, assets[wheel], assets[sdist])
+        reports["package-" + label] = package
+        reports["tests-" + label] = test_gate(evidence, label, sha, package["runtime"])
+        reports["cpu-" + label] = cpu_gate(evidence, label, package["runtime"])
     for sol in (False, True):
         reports["sol-pi" if sol else "pi"] = pi_gate(
             evidence, sol, assets[wheel], assets[pi]
