@@ -1,0 +1,255 @@
+{
+  "assumptions": {
+    "baseline": 15,
+    "domain": "Closed equation on unary natural numbers",
+    "edge_costs": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "native_extensions": [],
+    "optional_axioms": [],
+    "path": [
+      0,
+      2,
+      3,
+      4,
+      5
+    ],
+    "saving": 8
+  },
+  "cargo_lock_sha256": "c8c347f6a3fadb2ff47ae90d5407c86db8d345a13157a2f02df9d7765ea49447",
+  "cases": {
+    "H": {
+      "artifact_sha256": "c2001a1d757abbd28a76d39900acd73f799310a9b92820736ed82b2f28072beb",
+      "bundle_id": "f332a7c8e903f1fb6d1df2f089000cc0f41d15bb297aab9c252a6b27bfe016e0",
+      "checks": [
+        {
+          "decision": "REJECT",
+          "elapsed_seconds": 0.6698433880228549,
+          "id": "antt",
+          "protocol": "expcon-review-v1",
+          "reason": "FRONT_END_REFUSED",
+          "sha256": "758db43a460c19b3b08804ac3d2abd046231ad9a029c9250fb2f82d835b0e975",
+          "timeout_seconds": 30,
+          "version": "v1"
+        }
+      ],
+      "contract_hash": "79c32efe7cb5d72500945aee6a67a48a778e3be57dad57242ae97c258641ce48",
+      "contract_status": "COMPLIANT",
+      "direct": {
+        "check": {
+          "exit": 1,
+          "stderr": "src/Lib.antt: 6 declaration(s) admitted, 0 rejected, 1 with holes (1 hole)\nantt-project.json: library `routes`: 1 module(s) (1 with errors), 6 declaration(s) admitted, 1 not; to see the goals: `--goals`, or `antt check --allow-holes` on a module's file\nantt-project.json: 1 library checked together: 1 module(s), 1 with errors, 6 declaration(s) admitted, 1 not, in 0.07 s\n",
+          "stdout": ""
+        }
+      },
+      "evidence_id": "ev-run-E14_H-3e580eab-1b12d40d697042d9af374ab65fc446bb",
+      "evidence_status": "VERIFIED",
+      "execution_status": "COMPLETED",
+      "independent_verification": "QUARANTINED",
+      "inputs_sha256": "1a173ad0391b7cbfcebd70139a501c57d490090dc045ad5df2aabdc478de001c",
+      "observations": null,
+      "proof_sha256": "93a8b6eb86013c8e31fb1e7a6c6773af9bbe65e9d584880899f956ed706f9d5a",
+      "review_reasons": [
+        "antt:FRONT_END_REFUSED"
+      ],
+      "review_sha256": "b0804264378b0ed9381f670950ea19bf02eee768aa4b028dff1eca4d89848144",
+      "run_id": "run-E14_H-3e580eab",
+      "scientific_verdict": "INCONCLUSIVE",
+      "specification_sha256": "56873e4217ce0273a1bdef4d77bc79de0f6e688fd7a5e8d37f4c154f6c5f68dc"
+    },
+    "N": {
+      "artifact_sha256": "4b9773805ff874b57137fdd008d1adcfd39e2357626c44be296cc337507666cc",
+      "bundle_id": "89bb04cb4b55eaec534b6758be141739e2f845cec2204b8266f3888ee8b10e34",
+      "checks": [
+        {
+          "decision": "REJECT",
+          "elapsed_seconds": 0.5702596130140591,
+          "id": "antt",
+          "protocol": "expcon-review-v1",
+          "reason": "FRONT_END_REFUSED",
+          "sha256": "758db43a460c19b3b08804ac3d2abd046231ad9a029c9250fb2f82d835b0e975",
+          "timeout_seconds": 30,
+          "version": "v1"
+        }
+      ],
+      "contract_hash": "ff067d74bbfeed0338ffd8e618321e542bf0cc514dab3fd60bcb0d7d0e9ef0f0",
+      "contract_status": "COMPLIANT",
+      "direct": {
+        "check": {
+          "exit": 1,
+          "stderr": "src/Lib.antt: 6 declaration(s) admitted, 1 rejected, 0 with holes\nantt-project.json: library `routes`: 1 module(s) (1 with errors), 6 declaration(s) admitted, 1 not\nantt-project.json: 1 library checked together: 1 module(s), 1 with errors, 6 declaration(s) admitted, 1 not, in 0.07 s\n",
+          "stdout": "src/Lib.antt:26:13: BoundaryMismatch: in `balance`: computed as far as they go, the two values are `15` (found) and `16` (required)\n  on the face `i = 0` this clause's body is `fifteen`, but the extension (path) type requires `add (add (add (add one two) two) two) (next eight)` there\n"
+        }
+      },
+      "evidence_id": "ev-run-E14_N-2a434973-f4618965e6254aa59e7237bdebacf52b",
+      "evidence_status": "VERIFIED",
+      "execution_status": "COMPLETED",
+      "independent_verification": "QUARANTINED",
+      "inputs_sha256": "bba682a485daa4ff0ab0d7ad37e6069f9acbf2892fc9ac3ebd4d40fbe0721881",
+      "observations": null,
+      "proof_sha256": "1e5f2d371722a587cc1c00ed9933b4b205b58848cbf93686fe4b148d5af8310f",
+      "review_reasons": [
+        "antt:FRONT_END_REFUSED"
+      ],
+      "review_sha256": "af904d2f5f3f91bf251ef885311a7e52f4c439a2ddfb783964b44b513bf49780",
+      "run_id": "run-E14_N-2a434973",
+      "scientific_verdict": "INCONCLUSIVE",
+      "specification_sha256": "de91c0821ea5e06328da862249358e3531d9943a19d5c3d0731034bfb9aa6806"
+    },
+    "P": {
+      "artifact_sha256": "9f63b0f6d99b4654f6671768183a059be26be2713843612fa7d6f816b189b925",
+      "bundle_id": "5959d730d47927c18720467b810570814660478e5fc146acd637ca56b8a0231f",
+      "checks": [
+        {
+          "decision": "ACCEPT",
+          "elapsed_seconds": 0.669899976986926,
+          "id": "antt",
+          "observations": {
+            "accepted_target": 1
+          },
+          "protocol": "expcon-review-v1",
+          "sha256": "758db43a460c19b3b08804ac3d2abd046231ad9a029c9250fb2f82d835b0e975",
+          "timeout_seconds": 30,
+          "version": "v1"
+        }
+      ],
+      "contract_hash": "3a2318dad6cdda0b3de7c01c4428c3af2bee47f256100569c8254660448c663d",
+      "contract_status": "COMPLIANT",
+      "direct": {
+        "check": {
+          "exit": 0,
+          "stderr": "src/Lib.antt: 7 declaration(s) admitted, 0 rejected, 0 with holes\nantt-project.json: library `routes`: 1 module(s), 7 declaration(s) admitted, 0 not\nantt-project.json: 1 library checked together: 1 module(s), 7 declaration(s) admitted, 0 not, in 0.09 s\n",
+          "stdout": ""
+        },
+        "core": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "kernel: new\n\"cache\": 1 module checked; not checked: 0 files with statements alone, 0 second files with the same items; not read: 1 other file, the folder \"cache/records\"\nkernel: proved\n\"cache\": 1 module checked; not checked: 0 files with statements alone, 0 second files with the same items; not read: 1 other file, the folder \"cache/records\"\nchecked: 20 items\nnative extensions enabled: none; items that took an answer from native code: 0\n\ndata \"routes.Cost\" : Type 0 where\n  \"routes.empty\" : \"routes.Cost\"\n  \"routes.next\" : \"routes.Cost\" \u2192 \"routes.Cost\"\n\n\"routes.add\" : \"routes.Cost\" \u2192 \"routes.Cost\" \u2192 \"routes.Cost\"\n\"routes.add\" = let \"add.@elim\" : \"routes.Cost\" \u2192 \"routes.Cost\" \u2192 \"routes.Cost\" = elim \"routes.Cost\" {0} (\u03bb x. \"routes.Cost\" \u2192 \"routes.Cost\") (\u03bb b. b) (\u03bb a ha b. \"routes.next\" (ha b)) in \u03bb x b. \"add.@elim\" x b\n\n\"routes.one\" : \"routes.Cost\"\n\"routes.one\" = \"routes.next\" \"routes.empty\"\n\n\"routes.two\" : \"routes.Cost\"\n\"routes.two\" = \"routes.next\" \"routes.one\"\n\n\"routes.eight\" : \"routes.Cost\"\n\"routes.eight\" = \"routes.next\" (\"routes.next\" (\"routes.next\" (\"routes.next\" (\"routes.next\" (\"routes.next\" \"routes.two\")))))\n\n\"routes.fifteen\" : \"routes.Cost\"\n\"routes.fifteen\" = \"routes.next\" (\"routes.next\" (\"routes.next\" (\"routes.next\" (\"routes.next\" (\"routes.next\" (\"routes.next\" \"routes.eight\"))))))\n\n\"routes.balance\" : Path \"routes.Cost\" (\"routes.add\" (\"routes.add\" (\"routes.add\" (\"routes.add\" \"routes.one\" \"routes.two\") \"routes.two\") \"routes.two\") \"routes.eight\") \"routes.fifteen\"\n-- it rests on 8 other items; items that took an answer from native code: 0; axioms: none\npassed\n"
+        }
+      },
+      "evidence_id": "ev-run-E14_P-714ac59b-79e2c2254dc641d2851110625a9fc4a8",
+      "evidence_status": "VERIFIED",
+      "execution_status": "COMPLETED",
+      "independent_verification": "AGREED",
+      "inputs_sha256": "e5a5a6ae1d75b1a1ff9006e892267ac05d65faad832976bd356922b6a39a1c6f",
+      "observations": {
+        "accepted_target": 1
+      },
+      "proof_sha256": "b693f927b231f6fa66b5da9cb6c03d1b59c839875d727bcbb25c3a41d3c03bbd",
+      "review_reasons": [],
+      "review_sha256": "fb59492ae0351e06c663b80d06130d79cf1e17de6b428a26bee0c29fd9fcb751",
+      "run_id": "run-E14_P-714ac59b",
+      "scientific_verdict": "SUPPORTED",
+      "specification_sha256": "56873e4217ce0273a1bdef4d77bc79de0f6e688fd7a5e8d37f4c154f6c5f68dc"
+    },
+    "S": {
+      "artifact_sha256": "b0b89353431693a58ff4b2b1f517e5fd4ed8df1cb65d9549efce0e321059d79a",
+      "bundle_id": "93b7972b21fe99ca2e57ee4cfa2ea4772265b209ed1196f5ceccb48d125f2d3b",
+      "checks": [
+        {
+          "decision": "REJECT",
+          "elapsed_seconds": 0.618410856986884,
+          "id": "antt",
+          "protocol": "expcon-review-v1",
+          "reason": "TARGET_MISMATCH",
+          "sha256": "758db43a460c19b3b08804ac3d2abd046231ad9a029c9250fb2f82d835b0e975",
+          "timeout_seconds": 30,
+          "version": "v1"
+        }
+      ],
+      "contract_hash": "5f9dd58542865c5f1185ac3aed8f54d756d1e27cc9f0a9d01003466704e6cebc",
+      "contract_status": "COMPLIANT",
+      "direct": {
+        "check": {
+          "exit": 0,
+          "stderr": "src/Lib.antt: 7 declaration(s) admitted, 0 rejected, 0 with holes\nantt-project.json: library `routes`: 1 module(s), 7 declaration(s) admitted, 0 not\nantt-project.json: 1 library checked together: 1 module(s), 7 declaration(s) admitted, 0 not, in 0.08 s\n",
+          "stdout": ""
+        },
+        "core": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "kernel: new\n\"cache\": 1 module checked; not checked: 0 files with statements alone, 0 second files with the same items; not read: 1 other file, the folder \"cache/records\"\nkernel: proved\n\"cache\": 1 module checked; not checked: 0 files with statements alone, 0 second files with the same items; not read: 1 other file, the folder \"cache/records\"\nchecked: 20 items\nnative extensions enabled: none; items that took an answer from native code: 0\n\ndata \"routes.Cost\" : Type 0 where\n  \"routes.empty\" : \"routes.Cost\"\n  \"routes.next\" : \"routes.Cost\" \u2192 \"routes.Cost\"\n\n\"routes.add\" : \"routes.Cost\" \u2192 \"routes.Cost\" \u2192 \"routes.Cost\"\n\"routes.add\" = let \"add.@elim\" : \"routes.Cost\" \u2192 \"routes.Cost\" \u2192 \"routes.Cost\" = elim \"routes.Cost\" {0} (\u03bb x. \"routes.Cost\" \u2192 \"routes.Cost\") (\u03bb b. b) (\u03bb a ha b. \"routes.next\" (ha b)) in \u03bb x b. \"add.@elim\" x b\n\n\"routes.one\" : \"routes.Cost\"\n\"routes.one\" = \"routes.next\" \"routes.empty\"\n\n\"routes.two\" : \"routes.Cost\"\n\"routes.two\" = \"routes.next\" \"routes.one\"\n\n\"routes.eight\" : \"routes.Cost\"\n\"routes.eight\" = \"routes.next\" (\"routes.next\" (\"routes.next\" (\"routes.next\" (\"routes.next\" (\"routes.next\" \"routes.two\")))))\n\n\"routes.fifteen\" : \"routes.Cost\"\n\"routes.fifteen\" = \"routes.next\" (\"routes.next\" (\"routes.next\" (\"routes.next\" (\"routes.next\" (\"routes.next\" (\"routes.next\" \"routes.eight\"))))))\n\n\"routes.balance\" : Path \"routes.Cost\" (\"routes.add\" (\"routes.add\" (\"routes.add\" (\"routes.add\" \"routes.one\" \"routes.two\") \"routes.two\") \"routes.two\") (\"routes.next\" \"routes.eight\")) (\"routes.next\" \"routes.fifteen\")\n-- it rests on 8 other items; items that took an answer from native code: 0; axioms: none\npassed\n"
+        }
+      },
+      "evidence_id": "ev-run-E14_S-aa4ce9ac-2cac8ce206f84706b20054b94ec206a7",
+      "evidence_status": "VERIFIED",
+      "execution_status": "COMPLETED",
+      "independent_verification": "QUARANTINED",
+      "inputs_sha256": "7c37a5886e3f369efd0bce31bf1bbc3ea1ce49b87509ba11311fbad3dcde1226",
+      "observations": null,
+      "proof_sha256": "0ce5f6e6ede092a22420d3d19e1a0f00e164a7f3ad07f8393efc1d0eacc9bc28",
+      "review_reasons": [
+        "antt:TARGET_MISMATCH"
+      ],
+      "review_sha256": "4127f52befe2182d004c4e3fdd4eb1994ed5089572da6e22d1257062ccfc64ac",
+      "run_id": "run-E14_S-aa4ce9ac",
+      "scientific_verdict": "INCONCLUSIVE",
+      "specification_sha256": "74fcdf90f4b93332022ae3ab92177d961db6270c939ee5b3bc4b1bbfdd38b89e"
+    }
+  },
+  "commands": [
+    [
+      "antt",
+      "check",
+      "src"
+    ],
+    [
+      "antt-core",
+      "--kernel",
+      "both",
+      "--show",
+      "routes.balance",
+      "cache"
+    ]
+  ],
+  "controller_lock_sha256": "b5bf1948017bcd93d368fe1fd7d97ef9f86b83d53fb0fe9706eb813c1e56076a",
+  "controller_source_commit": "0dec948832a755d51c7102d8ea81c4a354372ab3",
+  "controls": {
+    "TOOL_MISSING": {
+      "decision": "REJECT",
+      "protocol": "expcon-review-v1",
+      "reason": "TOOL_MISSING"
+    },
+    "TOOL_PIN_MISMATCH": {
+      "decision": "REJECT",
+      "protocol": "expcon-review-v1",
+      "reason": "TOOL_PIN_MISMATCH"
+    }
+  },
+  "files": {
+    "claim.antt": "b693f927b231f6fa66b5da9cb6c03d1b59c839875d727bcbb25c3a41d3c03bbd",
+    "emit.py": "1b6af27f99c46c88c89b5928d74cf07dfe38c8ebb9ef6439a11ce696ac0abc61",
+    "project.json": "0645e2ffb2c63a06b6ae8742198ce36e05e66e7e7dc14d7bb225a4acc364672a",
+    "reviewer.py": "758db43a460c19b3b08804ac3d2abd046231ad9a029c9250fb2f82d835b0e975",
+    "study.py": "0005161c2ded1ea88fa9f5167d0f8b547439721d97018211af021d1ee0eb73fd"
+  },
+  "frozen": {
+    "H": "79c32efe7cb5d72500945aee6a67a48a778e3be57dad57242ae97c258641ce48",
+    "N": "ff067d74bbfeed0338ffd8e618321e542bf0cc514dab3fd60bcb0d7d0e9ef0f0",
+    "P": "3a2318dad6cdda0b3de7c01c4428c3af2bee47f256100569c8254660448c663d",
+    "S": "5f9dd58542865c5f1185ac3aed8f54d756d1e27cc9f0a9d01003466704e6cebc"
+  },
+  "platform": [
+    "Linux",
+    "x86_64"
+  ],
+  "protocol_sha256": "92d7c7b478eed3d5dc07718b2f2f2a4de5779316bb16a45e289316f6452ebc43",
+  "python": "3.12.14",
+  "specification_sha256": "56873e4217ce0273a1bdef4d77bc79de0f6e688fd7a5e8d37f4c154f6c5f68dc",
+  "target_sha256": "b693f927b231f6fa66b5da9cb6c03d1b59c839875d727bcbb25c3a41d3c03bbd",
+  "theorem": "routes.balance",
+  "tools": {
+    "antt": "b43a87a84ec8b0b4704825e646b508ff7af263497740785d4a720b0bed2740c2",
+    "antt-core": "79af9d76f1ab3a07a22ecf7cfd0e8ce0836cd756deed3fcc7c315b2ac3f450ce"
+  },
+  "trusted": [
+    "Reviewed source, encoding and experiment-to-statement mapping",
+    "AnTT elaboration, core printer, cache serialization and both kernels",
+    "Pinned executables, Rust build chain, dependencies, OS and local operator"
+  ],
+  "upstream": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "version": "0.3.0rc1"
+}

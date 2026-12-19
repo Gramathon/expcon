@@ -1,17 +1,27 @@
 # Release readiness · v0.3.0-rc.1
 
-**Interim decision — NOT_RELEASE_READY pending validation of the exact source revision.** This is a local candidate for trusted Linux workspaces. No tag, repository publication, package upload or announcement is authorized by this assessment. The [audited prior release](BASELINE_AUDIT.md) is v0.2.0.
+**RELEASE_READY_WITH_LIMITATIONS** for evaluation of the local Linux release candidate. Use a fresh, trusted workspace and the exact validated distributions. Publication and migration of operational installations are separate decisions. The [audited public baseline](BASELINE_AUDIT.md) is v0.2.0.
 
-## Evidence required for the candidate
+## Basis for the decision
 
-| Gate | Evidence |
+The [packaging rehearsal](docs/validation/engineering-gate.json) records the revision `ebc3c15aca12416d290b58d391d0fafbc4649187`. The rehearsal ran in a clean clone on one Linux x86-64 host. It precedes the optional AnTT study and subsequent documentation updates, which affect the source distribution. The [release procedure](docs/RELEASING.md) requires the complete checks again after any changes, including documentation. For a particular distribution, inspect the **accompanying** `validation-summary.json` and its `commit`. The historical report here cannot authorize a different revision. Authenticate the source separately. All locally generated summaries and checksums are unsigned.
+
+| CPython | Tests passed | Live skips | Statement and branch coverage | CPU checks | Installed demo |
+|---|---:|---:|---:|---|---:|
+| 3.10.12 | 425 | 2 | 76.39% | 6/6 | 4.50 s |
+| 3.11.16 | 425 | 2 | 76.39% | 6/6 | 3.85 s |
+| 3.12.13 | 425 | 2 | 76.39% | 6/6 | 3.63 s |
+
+Both skips per interpreter are opt-in live Kaggle cases. Counts are per interpreter on the same suite. The CPU study independently recomputed held-out metrics from saved models. Five trained runs supported the frozen rule and a zero-epoch control was negative on each interpreter. Demo time excludes environment installation. A separate [installation with an empty dependency cache](docs/validation/wheel-demo.json) included installation and independent replay.
+
+| Gate | Evidence and boundary |
 |---|---|
-| Source integrity | Clean isolated worktree from the published commit, consistent versions and locked dependencies. [Build procedure](docs/RELEASING.md). |
-| Offline behavior | CPython 3.10, 3.11 and 3.12 on Linux with Ruff, scoped format, mypy, pytest and branch coverage. Two opt-in Kaggle cases may skip per interpreter. |
-| Research controls | [E01–E13](VALIDATION_REPORT.md), including the independent CPU controls, frozen comparisons and runtime stop scenarios. |
-| Distribution | Two byte-equal builds of the normalized sdist, wheel and Pi package. Clean off-tree installs of both Python distributions. |
-| User surface | CLI, packaged skill, installed stdio MCP, scripted Pi and Pi with the pinned SoL-Pi source. Two demo decisions in under 300 seconds plus standard-library replay. |
-| Provenance | Local `validation-summary.json` identifies the source revision, build reports, test gates and assets. Verify all five entries in `SHA256SUMS`. Local digests are unsigned. |
+| Source | Clean branch from the published commit, locked development and Pi dependencies, metadata and schema consistency, Ruff, scoped formatting, mypy and release controls. [Decision ledger](ARCHITECTURE_DECISIONS.md). |
+| Research | [E01–E13](VALIDATION_REPORT.md) passed their engineering controls. The E12 claim concerns a fixed proposer on 12 synthetic graphs. Confirmation and subsequent replication remain separate. |
+| Compatibility | [One public v1 fixture](docs/validation/v1-migration.json) with all 91 files unchanged. Exact [prior signatures](tests/mcp/fixtures/inputs-v0.2.0.json) in a 34-tool MCP catalog. |
+| Packaging | Repeated wheel, normalized sdist and Pi package builds compared byte for byte. [Cross-permission check](docs/validation/candidate-permissions.json) under 077 and 022. Clean installations of the wheel and sdist outside the checkout. No cross-host binary reproducibility claim. |
+| Operation | Installed CLI, skill, stdio MCP, Pi and pinned SoL-Pi integration, controller-owned stop and timeout, replay of both demo outcomes, [Codex recovery and Claude Code connection](docs/validation/client-recovery.json). No model calls. |
+| Release | Verify the five entries of `SHA256SUMS` in the supplied six-file release directory. Check the source commit, build identities and test evidence in `validation-summary.json`. Review hosted gates separately. |
 
 ## Publication and migration blockers
 
@@ -22,4 +32,4 @@
 
 ## Scope
 
-The [trust model](TRUST_MODEL.md) excludes a hostile local account. Real providers, physical accelerators, hard process containment, truly blinded evaluation, model-driven sessions and operating systems outside the Linux matrix remain unverified. The copy-only archive, four-policy benchmark and optional [AnTT probe](docs/validation/antt-protocol.md) are experimental. The latter is outside release gates. No proof of the controller, performance gain, semantic novelty detector, competition effect or agent-productivity improvement is supported. See [the roadmap](RELEASE_ROADMAP.md) for the evidence needed next.
+The [trust model](TRUST_MODEL.md) excludes a hostile local account. Real providers, physical accelerators, hard process containment, truly blinded evaluation, model-driven sessions and operating systems outside the Linux matrix remain unverified. The copy-only archive, four-policy benchmark and optional [AnTT probe](docs/validation/antt.md) are experimental. The latter is outside release gates. No proof of the controller, performance gain, semantic novelty detector, competition effect or agent-productivity improvement is supported. See [the roadmap](RELEASE_ROADMAP.md) for the evidence needed next.

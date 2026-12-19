@@ -38,7 +38,7 @@ A [campaign](src/expcon/campaign.py) binds an opening reference to a directed ac
 
 Optional [wall time](src/expcon/runner/runtime.py) is frozen for the whole local stage sequence. A client requests a stop by run ID. The worker owns process-group termination and records the terminal outcome. Timeouts and cancellations preserve diagnostics and cannot become evidence of scientific failure or success. This is a local operational limit. Host-wide quotas and containment require external supervision.
 
-The [archive](src/expcon/evidence/archive.py) adds a content-addressed export without relinking the original evidence. [Compute comparison](src/expcon/evidence/comparison.py) separates required output equality from hardware identity, timing and deployment claims. A proof-checking extension would additionally need statement, proof, checker, assumption and executable identities. The optional [AnTT protocol](docs/validation/antt-protocol.md) tests that boundary on a closed equation.
+The [archive](src/expcon/evidence/archive.py) adds a content-addressed export without relinking the original evidence. [Compute comparison](src/expcon/evidence/comparison.py) separates required output equality from hardware identity, timing and deployment claims. A proof-checking extension would additionally need statement, proof, checker, assumption and executable identities. The separate [AnTT protocol](docs/validation/antt-protocol.md) addresses one closed equation.
 
 ## 3. Evaluation design
 
@@ -58,6 +58,8 @@ E12 held the proposer fixed to isolate four controller policies. The proposer ma
 | D · verified campaign with duplicate filtering | 0 | 0 | 12/12 | 13 | 9.518 |
 
 [Original traces and paired estimates](docs/validation/confirmation/report.json) include all 216 evaluations and summaries of time, CPU, provenance cost and reproducibility. Per graph, D incurred 9.075 additional seconds over B, bootstrap 95% interval [8.919, 9.275]. Against C, D saved one evaluation per graph while the mean elapsed difference was +0.050 seconds [−0.088, +0.192]. The data do not demonstrate a speed advantage. The runtime-enabled [exploratory repetition](docs/validation/replication/report.json) retained the same counts.
+
+In [E14](docs/validation/antt.md), two AnTT kernels accepted both 7 + 8 = 15 and 7 + 9 = 16 under the same theorem name. A pinned reviewer required the printed type, specification and proof bytes for the first claim and refused the substitution. A false equality and an incomplete proof failed earlier. The observed scope is one arithmetic encoding and a particular checker build. The graph mapping remains an assumption and the review protocol still records empirical evidence of checker acceptance.
 
 Verification changed admission without changing what the proposer attempted. Recovery and duplicate suppression were attainable with simple logging. A promising use case is therefore a consequential decision that can be independently recomputed. For a cheap exploratory loop the measured overhead may dominate. Storage, review effort, false-positive costs and time to a verified answer should inform adoption.
 

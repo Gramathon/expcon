@@ -53,4 +53,5 @@ time {
 * [Campaign example](../campaigns/README.md) follows a negative control through intervention and replication.
 * [Restoring a copy](relocation.md) checks local evidence selection, CPU replay and 24 archive manifests.
 * [Benchmark](benchmark.md) defines the four arms, process interruption, public traces, standalone replay and optional exploratory rerun. Run `python3 -B tools/validation/routes/replay.py docs/validation/confirmation --expect confirmation` in the checkout. Use the sibling `replication` directory with `--expect replication` for the later run.
+* [Optional AnTT experiment](antt.md) rechecks the route arithmetic and refuses a different true statement. Offline transcript checks use Python. Kernel replay requires an external build.
 * [Preregistration](../../VALIDATION_CAMPAIGN.md), [runtime amendment](runtime-amendment.md), [results](../../VALIDATION_REPORT.md) and [release gates](../RELEASING.md) have different scopes. A successful demonstration alone cannot authorize publication.

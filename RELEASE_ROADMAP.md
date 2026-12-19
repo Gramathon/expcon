@@ -15,7 +15,7 @@ The candidate is deliberately scoped to trusted Linux research workspaces. [Deci
 ## Experiments and open questions
 
 - Archive export is experimental. Test restoration from independent storage and record both allocated blocks and logical bytes before considering retention automation.
-- A [separate AnTT probe](docs/validation/antt-protocol.md) tests claim binding. No proof dependency in the release. Require statement review, trust assumptions and negative controls before proposing a general interface.
+- The [AnTT probe](docs/validation/antt.md) caught substitution on a fixed theorem. Require independent review of a second specification and toolchain, including trust assumptions and negative controls, before proposing a general interface.
 - Benchmark generalization needs new fixtures and fresh registration. A model study must control model revision, budget, effort, tools, randomization, starting information and blind scoring. The present comparison measured fixed controllers.
 - Consider read-only integrations for existing tracking, scheduler and provenance systems after a round-trip test preserves negative evidence and decision authority. [Related work](RELATED_WORK.md) identifies candidate boundaries.
 - Private GPU or remote deployment requires separately authorized compatibility work, matched hardware measurements and trustworthy receipts. The working research installation remains separate. [Rollback](MIGRATION_GUIDE.md) stays available.

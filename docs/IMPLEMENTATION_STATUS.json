@@ -1,19 +1,48 @@
 {
-  "status": "CANDIDATE_VALIDATION_IN_PROGRESS",
+  "status": "RELEASE_READY_WITH_LIMITATIONS",
   "python_version": "0.3.0rc1",
   "candidate": "v0.3.0-rc.1",
   "published_baseline": "v0.2.0",
   "tool_schema": "expcon-tools-v2",
-  "experiment_schemas": [1, 2],
-  "campaign_schemas": [1],
-  "review_protocols": ["expcon-review-v1"],
-  "transports": ["stdio", "loopback_streamable_http"],
-  "local_runtime": ["max_runtime_seconds", "manual_stop"],
-  "target_python_matrix": ["3.10", "3.11", "3.12"],
+  "experiment_schemas": [
+    1,
+    2
+  ],
+  "campaign_schemas": [
+    1
+  ],
+  "review_protocols": [
+    "expcon-review-v1"
+  ],
+  "transports": [
+    "stdio",
+    "loopback_streamable_http"
+  ],
+  "local_runtime": [
+    "max_runtime_seconds",
+    "manual_stop"
+  ],
+  "target_python_matrix": [
+    "3.10",
+    "3.11",
+    "3.12"
+  ],
   "operating_system": "Linux",
   "isolation_attested": false,
   "live_kaggle_certified": false,
   "formal_proof_admission": false,
-  "pi": {"host": "1.5.2", "sol_pi": "0.1.1"},
-  "evidence": ["../RELEASE_READINESS.md", "../VALIDATION_REPORT.md"]
+  "pi": {
+    "host": "1.5.2",
+    "sol_pi": "0.1.1"
+  },
+  "evidence": [
+    "../RELEASE_READINESS.md",
+    "../VALIDATION_REPORT.md",
+    "validation/engineering-gate.json"
+  ],
+  "scope": "local Linux release candidate",
+  "published": false,
+  "hosted_validation_verified": false,
+  "automatic_migration": false,
+  "packaging_rehearsal": "ebc3c15aca12416d290b58d391d0fafbc4649187"
 }

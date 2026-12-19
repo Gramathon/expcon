@@ -17,7 +17,7 @@ Run `expcon demo --workspace NEW_PATH` in a fresh installed virtual environment.
 - [Validation](VALIDATION_REPORT.md) includes a public four-policy comparison, negative controls, separately replayable transcripts, package and installation gates and a runtime amendment.
 - The [sample CPU workload](src/expcon/resources/examples/cpu/model.py) and release checks enforce their acceptance conditions under Python optimization. The source export omits historical diagnostic workspaces. Use a full Git clone for the compatibility tests.
 
-The optional [AnTT experiment](docs/validation/antt-protocol.md) in the research checkout examines binding a checked statement to its registered target. It adds no Rust dependency to the controller and provides no general formal-proof admission mode.
+The optional [AnTT experiment](docs/validation/antt.md) in the research checkout rejected a different true statement with the same theorem name. It adds no Rust dependency to the controller and provides no general formal-proof admission mode.
 
 ## Compatibility and limits
 
