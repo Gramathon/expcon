@@ -1,5 +1,6 @@
 """E13. Exercise real local deadlines, worker-owned stop and recovery."""
 
+import fcntl
 import json
 import time
 from pathlib import Path
@@ -148,12 +149,25 @@ def wait_for(service, run_id, condition):
     pytest.fail(f"Run did not reach requested state: {state}")
 
 
-async def test_e13_manual_stop_from_fresh_client_and_process_group(study, monkeypatch):
-    monkeypatch.chdir(study.root)
+def child_holds_lock(stage):
+    # The child alone owns this lock. Check liveness without guessing a sleep
+    # interval or reading a stale PID from a file.
+    try:
+        with (stage / "child.lock").open("r") as probe:
+            fcntl.flock(probe, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except FileNotFoundError:
+        return False
+    except BlockingIOError:
+        return True
+    return False
+
+
+def with_long_running_child(study, limit):
     producer = study.root / "producer.py"
     child = (
-        "from pathlib import Path\nimport sys,time\n"
-        "directory=Path(sys.argv[1])\n(directory/'ready').touch()\ntime.sleep(1.5)\n"
+        "from pathlib import Path\nimport sys,time,fcntl\n"
+        "directory=Path(sys.argv[1])\nlock=(directory/'child.lock').open('w')\n"
+        "fcntl.flock(lock,fcntl.LOCK_EX)\n(directory/'locked').touch()\ntime.sleep(30)\n"
         "(directory/'survived').touch()\n"
     )
     producer.write_text(
@@ -163,8 +177,27 @@ async def test_e13_manual_stop_from_fresh_client_and_process_group(study, monkey
         + "time.sleep(30)\n"
     )
     data = study.contract()
-    data["execution"]["max_runtime_seconds"] = 12
-    ref = freeze(study.service, data)
+    data["execution"]["max_runtime_seconds"] = limit
+    return freeze(study.service, data)
+
+
+def test_e13_deadline_stops_a_child_after_early_output(study):
+    ref = with_long_running_child(study, 2)
+    result = operations.run(
+        study.root, study.root / ref, "local", None, "none", (), (), True
+    )
+    assert result["status"] == "ERROR"
+    run_id = result["run_id"]
+    stage = study.service.lifecycle.run_dir(run_id) / "stages/estimate"
+    assert (stage / "metrics.json").exists() and (stage / "locked").exists()
+    assert not child_holds_lock(stage) and not (stage / "survived").exists()
+    assert not result["runtime"]["stop_requested"]
+    assert_blocked(study, run_id, "TIMED_OUT")
+
+
+async def test_e13_manual_stop_from_fresh_client_and_process_group(study, monkeypatch):
+    monkeypatch.chdir(study.root)
+    ref = with_long_running_child(study, 12)
     cli = CliRunner()
     args = ["run", ref, "--detach", "--idempotency-key", "stop-one", "--json"]
     response = cli.invoke(main, args)
@@ -172,12 +205,15 @@ async def test_e13_manual_stop_from_fresh_client_and_process_group(study, monkey
     run_id = json.loads(response.output)["run_id"]
     assert json.loads(cli.invoke(main, args).output)["run_id"] == run_id
     stage = study.service.lifecycle.run_dir(run_id) / "stages/estimate"
+    # A runtime receipt first exists during setup with stage_id=None. A child
+    # can start after that snapshot was read, before this client receives it.
     active = wait_for(
         study.service,
         run_id,
         lambda s: (
-            (stage / "ready").exists()
-            and (s.get("runtime") or {}).get("outcome") == "RUNNING"
+            (s.get("runtime") or {}).get("outcome") == "RUNNING"
+            and s["runtime"]["stage_id"] == "estimate"
+            and child_holds_lock(stage)
         ),
     )
     assert 0 < active["runtime"]["remaining_seconds"] <= 12
@@ -191,7 +227,7 @@ async def test_e13_manual_stop_from_fresh_client_and_process_group(study, monkey
     result = wait_for(
         ExperimentService(study.root),
         run_id,
-        lambda s: s.get("state") == "FAILED_EXECUTION",
+        lambda s: s.get("state") == "FAILED_EXECUTION" and not child_holds_lock(stage),
     )
     assert result["runtime"]["stop_requested"]
     assert (
@@ -202,7 +238,7 @@ async def test_e13_manual_stop_from_fresh_client_and_process_group(study, monkey
     )
     assert study.service.stop(run_id)["status"] == "CANCELLED"
     assert_blocked(study, run_id, "CANCELLED")
-    time.sleep(1.6)
+    assert (stage / "child.lock").exists()
     assert not (stage / "survived").exists()
     assert len(study.service.lifecycle.list_runs()) == 1
 
