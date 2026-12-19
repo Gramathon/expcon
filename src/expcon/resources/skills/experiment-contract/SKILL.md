@@ -12,15 +12,13 @@ metadata:
 
 # Experiment Contract
 
-Expcon is the deterministic scientific control layer for agent-assisted ML
-research. Agents reason; Expcon determines contract identity, freeze/diff,
-lifecycle, provenance, artifact registration, evidence verification, and
-adjudication. Remote compute executes; it does not define the experiment.
+Use EXPCON to identify and freeze experiments, enforce execution policy, record
+artifacts, verify evidence and adjudicate registered rules. The agent proposes
+and interprets. A provider executes only the approved workload.
 
-An agent or executor may fail to execute a frozen experiment, but must never
-silently change it to succeed. OOM does not authorize a batch-size change;
-missing data does not authorize substitution; a missing model revision does not
-authorize `latest`; an incapable backend means `BLOCKED`.
+An out-of-memory failure, missing data, unavailable model revision or unsupported
+backend calls for a recorded failure or block. Preserve the frozen version and
+propose any scientific change as an explicit successor for authorization.
 
 ## Procedure
 
@@ -29,7 +27,7 @@ Read [campaigns.md](references/campaigns.md) before schema 2 review, campaign
 registration, prior-result searches or recovery. A proposal never decides its
 own scientific verdict. Recheck eligibility from the controller after restart.
 
-Before an experiment operation, use machine-readable control state:
+Before an experiment operation, use machine-readable control state.
 
 ```bash
 expcon inspect <experiment> --json
@@ -37,17 +35,17 @@ expcon validate <experiment> --json
 ```
 
 For a DRAFT, you may implement code, repair non-scientific bugs, run tests,
-propose parameters, and update the draft contract. Freeze only after validation:
+propose parameters, and update the draft contract. Freeze only after validation.
 
 ```bash
 expcon freeze <experiment>
 ```
 
 For a FROZEN experiment, run `expcon diff <experiment> --json` before bundling
-or dispatch. If it reports divergence, do not repair or execute that version;
-propose a successor with its explicit scientific deviation.
+or dispatch. If it reports divergence, do not repair or execute that version.
+Propose a successor with its explicit scientific deviation.
 
-For a clean frozen experiment, Expcon owns the workflow:
+For a clean frozen experiment, follow this sequence.
 
 ```bash
 expcon bundle <experiment>
@@ -62,11 +60,16 @@ expcon adjudicate <run>
 expcon result <run> --json
 ```
 
-Discover installed capability before choosing a backend: `expcon doctor --json`;
-use `expcon kaggle doctor --json`, `expcon colab doctor --json`, or
+Discover installed capability with `expcon doctor --json`. Also use `expcon kaggle doctor --json`, `expcon colab doctor --json`, or
 `expcon tinker doctor --json` when relevant.
-Treat tool JSON as authoritative; do not overwrite `status`, `reason`,
+Treat tool JSON as authoritative. Do not overwrite `status`, `reason`,
 capabilities, or blocking conditions with agent judgment.
+
+Declare the total local stage budget as `execution.max_runtime_seconds`
+before freeze. Omit it for the 300-second per-stage default. For an authorized
+local stop, use `expcon stop RUN_ID --json` or `experiment_stop` and check
+status until the worker confirms its outcome. Keep partial output separate
+from admissible evidence. A stop request never establishes success.
 
 ## Permissions and routing
 
@@ -78,7 +81,7 @@ Read [lifecycle.md](references/lifecycle.md) for state meaning,
 [scientific-vs-operational.md](references/scientific-vs-operational.md) for
 identity boundaries, and [artifacts-and-evidence.md](references/artifacts-and-evidence.md)
 before interpreting results. Read [backends.md](references/backends.md), then
-only the selected backend playbook: [local.md](references/local.md),
+the selected backend playbook from [local.md](references/local.md),
 [kaggle.md](references/kaggle.md), [colab.md](references/colab.md), or
 [tinker.md](references/tinker.md).
 

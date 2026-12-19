@@ -16,6 +16,11 @@ CAPABILITIES = {
     "review_protocols": ["expcon-review-v1"],
     "campaign_schemas": [1],
     "campaign_backends": ["local"],
+    "local_runtime": {
+        "limit_field": "execution.max_runtime_seconds",
+        "manual_stop": True,
+        "default_stage_seconds": 300,
+    },
     "checker_installation": "operator-only",
     "execution_boundary": "trusted-host",
 }
@@ -32,6 +37,10 @@ HINTS = {
     "VERIFIED_BUNDLE_REQUIRED": "Verify the frozen bundle against its expected identity before dispatch.",
     "FROZEN_EXPERIMENT_DIVERGED": "Inspect the diff. Preserve frozen science and propose an explicit successor.",
     "BACKEND_NOT_ALLOWED": "Choose an execution backend listed in the frozen contract.",
+    "STOP_REQUIRES_LOCAL": "Inspect provider status. No remote cancellation was attempted.",
+    "RUN_NOT_ACTIVE": "Read the final outcome with status. A completed run cannot be stopped.",
+    "RUN_NOT_FOUND": "Check the run ID and the current workspace.",
+    "RUNTIME_LIMIT_REQUIRES_LOCAL": "Use an allowed local backend for a frozen runtime limit.",
     "CONFIRMATION_EXPOSED_TO_RUNNER": "Remove confirmation material from draft execution inputs before freezing.",
 }
 

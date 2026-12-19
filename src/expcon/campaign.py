@@ -63,7 +63,18 @@ def _outcome(root: Path, run: RunRecord) -> dict:
     if run.state.value in {"EVIDENCE_INVALID", "INVALID_RUN"}:
         return {**record, "outcome": "INVALID"}
     if run.state.value in {"BLOCKED", "FAILED_EXECUTION"}:
-        return {**record, "outcome": "FAILED"}
+        from expcon.runner.runtime import runtime_status
+
+        receipt = (
+            runtime_status(root / ".expcon/runs" / run.run_id)
+            if run.backend == "local"
+            else {}
+        )
+        return {
+            **record,
+            "outcome": "FAILED",
+            "reason": receipt.get("outcome", run.state.value),
+        }
     if run.state.value != "ADJUDICATED":
         return {**record, "outcome": "PENDING"}
     selection = selected_result(root, run)

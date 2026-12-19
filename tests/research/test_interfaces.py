@@ -21,6 +21,7 @@ async def test_e11_all_prior_tool_signatures_and_operator_boundary(tmp_path):
     assert len(old) == 23
     assert {name: tools[name] for name in old} == old
     assert set(tools) - set(old) == {
+        "experiment_stop",
         "expcon_schema",
         "experiment_review",
         "experiment_resources",
@@ -109,6 +110,12 @@ def test_e11_cli_demo_recovery_and_install(tmp_path, monkeypatch):
     assert runner.invoke(main, ["demo", "--workspace", str(root)]).exit_code != 0
     monkeypatch.chdir(root)
     assert json.loads(runner.invoke(main, ["prior", "--json"]).output)["count"] == 2
+    history = json.loads(runner.invoke(main, ["history", "--json"]).output)
+    assert history["proposals"]["items"][1]["successor_of"] == runs[0]["run_id"]
+    assert history["decisions"]["items"][1]["referenced_runs"] == [runs[1]["run_id"]]
+    assert {r["run_id"] for r in history["runs"]["items"]} == {
+        r["run_id"] for r in runs
+    }
     assert runner.invoke(main, ["review", runs[0]["run_id"], "--json"]).exit_code == 1
     assert runner.invoke(main, ["review", runs[1]["run_id"], "--json"]).exit_code == 0
     assert len(ExperimentService(root).history()["decisions"]["items"]) == 2

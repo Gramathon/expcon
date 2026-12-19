@@ -144,6 +144,11 @@ def create_server(workspace_root: str, port: int = 7680) -> FastMCP:
         return response(service.status, run_id)
 
     @mcp.tool()
+    def experiment_stop(run_id: str) -> dict[str, Any]:
+        """Request a local stop. Check experiment_status for the confirmed runtime outcome."""
+        return response(service.stop, run_id)
+
+    @mcp.tool()
     def experiment_events(
         run_id: str, offset: int = 0, limit: int = 50
     ) -> dict[str, Any]:

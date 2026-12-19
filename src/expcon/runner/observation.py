@@ -66,11 +66,17 @@ def _observe(lifecycle, run_id: str, provider_state: str) -> str:
             run_id, RunState.RESULTS_AVAILABLE, "Provider/local completion observed"
         )
     elif state == "failed":
+        reason = "Provider/local failure observed"
+        transition = RunState.STAGE_FAILED
+        if run.backend == "local":
+            from expcon.runner.runtime import runtime_status
+
+            local = runtime_status(lifecycle.run_dir(run_id)).get("outcome")
+            if local in {"CANCELLED", "TIMED_OUT"}:
+                reason = local
+            if local == "CANCELLED":
+                transition = RunState.STAGE_CANCELLED
         if run.state == RunState.STAGE_STARTED:
-            lifecycle.update_run_state(
-                run_id, RunState.STAGE_FAILED, "Execution failed"
-            )
-        lifecycle.update_run_state(
-            run_id, RunState.FAILED_EXECUTION, "Provider/local failure observed"
-        )
+            lifecycle.update_run_state(run_id, transition, reason)
+        lifecycle.update_run_state(run_id, RunState.FAILED_EXECUTION, reason)
     return state

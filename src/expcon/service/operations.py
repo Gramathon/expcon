@@ -63,6 +63,8 @@ def run(
             "status": "ERROR",
             "error": f"Backend '{backend}' not allowed. Allowed: {allowed_backends}",
         }
+    if backend != "local" and "max_runtime_seconds" in contract.data["execution"]:
+        return {"status": "BLOCKED", "reason": "RUNTIME_LIMIT_REQUIRES_LOCAL"}
     if contract.schema_version == 2:
         from expcon.verification.policy import material
         try:
@@ -261,6 +263,7 @@ def run(
             return {
                 "status": "ERROR",
                 "error": backend_status.message,
+                "runtime": backend_status.details.get("runtime") if backend == "local" else None,
                 "run_id": run.run_id,
                 "backend_status": backend_status.details,
             }
@@ -274,6 +277,7 @@ def run(
             "frozen_bundle_id": lock["identity"]["bundle_id"],
             "kernel": kernel,
             "accelerator": accelerator,
+            "runtime": backend_status.details.get("runtime") if backend == "local" else None,
         }
         return result
     except Exception as exc:
@@ -356,6 +360,7 @@ def status(workspace_root, run_id, as_json):
         "kernel": run.kernel,
         "accelerator": run.accelerator,
         "backend_status": backend_status.details if backend_status else None,
+        "runtime": backend_status.details.get("runtime") if backend_status and run.backend == "local" else None,
     }
     return result
 

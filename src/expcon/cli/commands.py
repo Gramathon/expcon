@@ -18,6 +18,7 @@ from expcon.contract.canonical import contract_identity
 from expcon.lifecycle.experiment_state import ExperimentLifecycle
 from expcon.bundle.bundle import BundleBuilder, BundleVerifier
 from expcon.runner.backends import KaggleBackend, _valid_kaggle_ref
+from expcon.runner.runtime import MAX_SECONDS
 from expcon.backends.colab import ColabApiClient, ColabClientError
 from expcon.backends.kaggle import KaggleApiTransport, KaggleCliTransport, KaggleTransportError
 from expcon.backends.tinker import TinkerBackend, TinkerCliTransport, TinkerSdkTransport
@@ -106,6 +107,7 @@ def _print_human(data: Any, indent: int = 0) -> None:
 @click.option("--description", default="", help="Description")
 @click.option("--output-dir", default="experiments", help="Output directory")
 @click.option("--backend", default="local", help="Default backend")
+@click.option("--max-runtime-seconds", type=click.IntRange(1, MAX_SECONDS), help="Total wall time across local stages. Freeze this limit with the draft.")
 @click.option("--hypothesis", default="...", help="Hypothesis statement")
 @click.option("--primary-metric", default="accuracy", help="Primary metric")
 @click.option("--required-output", multiple=True, help="Required output files")
@@ -113,9 +115,11 @@ def _print_human(data: Any, indent: int = 0) -> None:
 @click.option("--reproducibility-level", default="seeded", help="Reproducibility level")
 @click.option("--seed", default=42, help="Random seed")
 @click.option("--json", "as_json", is_flag=True, help="Output as JSON")
-def init_cmd(name, version, title, description, output_dir, backend, hypothesis,
+def init_cmd(name, version, title, description, output_dir, backend, max_runtime_seconds, hypothesis,
              primary_metric, required_output, python, reproducibility_level, seed, as_json):
     """Initialize an Expcon project, or create a contract with --name."""
+    if max_runtime_seconds is not None and (not name or backend != "local"):
+        raise click.UsageError("--max-runtime-seconds requires a named local experiment")
     if name is None:
         root = Path.cwd()
         control = root / ".expcon"
@@ -165,6 +169,7 @@ def init_cmd(name, version, title, description, output_dir, backend, hypothesis,
         },
         "execution": {
             "allowed_backends": [backend],
+            **({"max_runtime_seconds": max_runtime_seconds} if max_runtime_seconds is not None else {}),
             "accelerator": {"type": "none"},
             "stages": [
                 {
@@ -699,10 +704,32 @@ def verify_bundle_cmd(bundle, as_json):
 @click.option("--accelerator", default="none", help="Accelerator type")
 @click.option("--input", "input_bindings", multiple=True, metavar="NAME=PATH", help="Named runtime input binding")
 @click.option("--env", "environment_bindings", multiple=True, metavar="NAME=VALUE", help="Named runtime environment binding")
+@click.option("--detach", is_flag=True, help="Queue a local CPU run and return its ID for status or stop.")
+@click.option("--idempotency-key", help="Reuse with --detach to recover a prior request without duplicate dispatch.")
 @click.option("--json", "as_json", is_flag=True, help="Output as JSON")
-def run_cmd(experiment, backend, kernel, accelerator, input_bindings, environment_bindings, as_json):
+def run_cmd(experiment, backend, kernel, accelerator, input_bindings, environment_bindings, detach, idempotency_key, as_json):
+    """Execute a verified frozen bundle, observing its declared runtime limit."""
     from expcon.service import operations
-    result = operations.run(find_workspace_root(_resolve_experiment(experiment).parent), experiment=_resolve_experiment(experiment), backend=backend, kernel=kernel, accelerator=accelerator, input_bindings=input_bindings, environment_bindings=environment_bindings, as_json=as_json)
+    path = _resolve_experiment(experiment)
+    root = find_workspace_root(path.parent)
+    if idempotency_key and not detach:
+        raise click.UsageError("--idempotency-key requires --detach")
+    if detach:
+        import uuid
+        from expcon.service.controller import ExperimentService
+        from expcon.service.protocol import response
+        if backend != "local" or kernel or accelerator != "none" or environment_bindings:
+            raise click.UsageError("Detached CLI runs support local CPU with workspace inputs and no environment bindings")
+        bindings = _parse_named_bindings(input_bindings, "input")
+        try:
+            inputs = {k: str(Path(v).resolve().relative_to(root)) for k, v in bindings.items()}
+        except ValueError as exc:
+            raise click.UsageError("Detached inputs must be inside the workspace") from exc
+        key = idempotency_key or uuid.uuid4().hex
+        result = response(ExperimentService(root).run, str(path.relative_to(root)), key, inputs=inputs)
+        result["idempotency_key"] = key
+    else:
+        result = operations.run(root, experiment=path, backend=backend, kernel=kernel, accelerator=accelerator, input_bindings=input_bindings, environment_bindings=environment_bindings, as_json=as_json)
     _output(result, as_json)
     if result.get("status") in {"ERROR", "FAIL", "BLOCKED"}:
         sys.exit(1)
@@ -761,8 +788,10 @@ def ps_cmd(as_json):
 @click.argument("run_id")
 @click.option("--json", "as_json", is_flag=True, help="Output as JSON")
 def status_cmd(run_id, as_json):
-    from expcon.service import operations
-    result = operations.status(find_workspace_root(), run_id=run_id, as_json=as_json)
+    """Show a durable run or queued request, including local runtime and stop state."""
+    from expcon.service.controller import ExperimentService
+    from expcon.service.protocol import response
+    result = response(ExperimentService(find_workspace_root()).status, run_id)
     _output(result, as_json)
     if result.get("status") in {"ERROR", "FAIL", "BLOCKED"}:
         sys.exit(1)

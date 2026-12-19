@@ -240,6 +240,8 @@ class ExperimentService:
             raise ValueError("FROZEN_EXPERIMENT_REQUIRED")
         if backend not in inspected["contract"]["execution"]["allowed_backends"]:
             raise ValueError("BACKEND_NOT_ALLOWED")
+        if backend != "local" and "max_runtime_seconds" in inspected["contract"]["execution"]:
+            raise ValueError("RUNTIME_LIMIT_REQUIRES_LOCAL")
         if diff_experiment(path)["divergence_detected"]:
             raise ValueError("FROZEN_EXPERIMENT_DIVERGED")
         bundle_id = inspected["identity"]["identity"]["bundle_id"]
@@ -287,6 +289,10 @@ class ExperimentService:
             atomic_json(directory / f"{key}.pid.json", {"worker_pid": process.pid})
             return payload
 
+    def stop(self, run_id: str) -> dict:
+        from expcon.runner.runtime import request_stop
+        return request_stop(self.root, run_id)
+
     def status(self, run_id: str) -> dict:
         try:
             self.lifecycle.load_run(run_id)
@@ -306,6 +312,8 @@ class ExperimentService:
                             "status": "BLOCKED",
                             "reason": "SUBMISSION_OUTCOME_UNKNOWN",
                         }
+                if (self.lifecycle.run_dir(run_id) / "stop-request.json").is_file():
+                    record["stop_requested"] = True
                 return record
         raise ValueError("RUN_NOT_FOUND")
 

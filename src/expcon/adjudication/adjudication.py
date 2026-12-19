@@ -180,6 +180,12 @@ class Adjudicator:
         elif eligible:
             scientific_verdict = self._determine_scientific_verdict(run, evidence_dir, True)
 
+        runtime: dict[str, Any] = {}
+        if run.backend == "local":
+            from expcon.runner.runtime import runtime_status
+            runtime = runtime_status(lifecycle.run_dir(run_id))
+            if evidence_valid and (evidence_dir / "results.json").is_file():
+                runtime = json.loads((evidence_dir / "results.json").read_bytes()).get("runtime", {})
         result = AdjudicationResult(
             run_id=run_id,
             experiment_id=run.experiment_id,
@@ -193,6 +199,7 @@ class Adjudicator:
             independent_verification=independent["status"],
             details={
                 "run_state": run.state.value,
+                "runtime": runtime,
                 "backend": run.backend,
                 "kernel": run.kernel,
                 "accelerator": run.accelerator,

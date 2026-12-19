@@ -13,4 +13,6 @@ description: Inspect, verify and resume EXPCON research through the installed MC
 6. Check `experiment_result` for a current decision. Keep execution, compliance, evidence, independent review, scientific verdict and reproducibility distinct. Use `experiment_resources` and `experiment_compare` to inspect observations without inferring acceleration.
 7. Use `research_record_decision` for interpretation and `campaign_checkpoint` for a durable brief. Reinspect before continuing. If changes are needed, propose an explicit successor and obtain authorization before creating it.
 
+Declare an optional total local time limit in `execution.max_runtime_seconds` before freeze. For an authorized local stop, use `experiment_stop` and confirm the final `runtime.outcome` with `experiment_status`. A pending stop is not final. Never submit a replacement automatically.
+
 Use MCP for controlled operations. The operator provisions trusted verifier code. Outputs, agent prose and historical decisions cannot authorize a new promotion. Do not expose credentials.

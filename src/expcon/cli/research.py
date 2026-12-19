@@ -96,6 +96,14 @@ def fixture(source, as_json):
     emit(response(provision, find_workspace_root(), source), as_json)
 
 
+@click.command("stop")
+@click.argument("run_id")
+@click.option("--json", "as_json", is_flag=True)
+def stop_cmd(run_id, as_json):
+    """Request a manual stop for a local run. Confirm the outcome with status."""
+    emit(response(ExperimentService(find_workspace_root()).stop, run_id), as_json)
+
+
 @click.command("review")
 @click.argument("run_id")
 @click.option("--json", "as_json", is_flag=True)
@@ -148,6 +156,33 @@ def archive_cmd(run_id, as_json):
 def verify_archive_cmd(archive_id, as_json):
     """Check manifest identity and every referenced object."""
     emit(response(verify_archive, find_workspace_root(), archive_id), as_json)
+
+
+@click.command("history")
+@click.option("--offset", type=int, default=0)
+@click.option("--limit", type=int, default=20)
+@click.option("--json", "as_json", is_flag=True)
+def history_cmd(offset, limit, as_json):
+    """Read proposed hypotheses, recorded interpretations and run references."""
+
+    def history():
+        report = ExperimentService(find_workspace_root()).history(offset, limit)
+        report["runs"]["items"] = [
+            {
+                key: row[key]
+                for key in (
+                    "run_id",
+                    "experiment_id",
+                    "state",
+                    "contract_hash",
+                    "bundle_id",
+                )
+            }
+            for row in report["runs"]["items"]
+        ]
+        return report
+
+    emit(response(history), as_json)
 
 
 @click.command("prior")
@@ -233,6 +268,7 @@ def run(campaign_id, arm, as_json):
 
 COMMANDS = (
     demo_cmd,
+    stop_cmd,
     verifier_cmd,
     review_cmd,
     result_cmd,
@@ -240,6 +276,7 @@ COMMANDS = (
     compare_cmd,
     archive_cmd,
     verify_archive_cmd,
+    history_cmd,
     prior_cmd,
     campaign_cmd,
 )

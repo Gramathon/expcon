@@ -93,6 +93,11 @@ def validate_contract(contract: dict | "ExperimentContract") -> None:
         raise ContractError(f"Contract schema validation failed: {exc.message} (at {list(exc.path)})") from exc
     if version == 1 and "review" in data["evaluation"]:
         raise ContractError("Independent review requires schema_version 2")
+    from expcon.runner.runtime import runtime_limit
+    try:
+        runtime_limit(data["execution"])
+    except ValueError as exc:
+        raise ContractError(str(exc)) from exc
     if version == 2:
         from expcon.verification.policy import validate_policy
         try:
