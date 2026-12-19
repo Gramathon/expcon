@@ -11,6 +11,7 @@
 | Repeat initialization, freeze or collection | Conflicting replacement is refused. Retry returns retained state where supported. | Choose a fresh path for a genuinely new experiment. Reuse the original key after an uncertain dispatch. |
 | Reviewed experiment | Schema 2 uses a required pin set, case maps and strict acceptance. Earlier tools cannot interpret the new contract. | Author a new reviewed draft only after approval. Do not convert a frozen v1 file in place. |
 | Local timeout | Without a declaration the existing 300-second limit per stage remains. | For a new draft, add `execution.max_runtime_seconds` or initialize with `--max-runtime-seconds`. Legacy controllers may ignore this field. Require runtime capability discovery. |
+| Packaged CPU example | The sample now rejects overlapping train and test identifiers even under Python optimization. Its script digest has changed. | Keep the script, bundle and reference measurements originally frozen with each old run. Use a fresh example directory for new validation. |
 | MCP / Pi | Catalog v2 retains the 23 prior inputs. Additional status and error fields distinguish current decisions and independent review. | Update controller, client allowlists and skills together. Check `expcon_doctor` before using new controls. |
 | Campaign | A plan references frozen local schema 2 arms. Its budget covers only its own reservations. | Register a new plan explicitly. Standalone records remain history. No automatic import or retry. |
 

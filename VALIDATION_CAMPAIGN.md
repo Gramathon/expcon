@@ -42,6 +42,8 @@ Collect process and child CPU, elapsed wall time, first independently validated 
 
 The audit motivates a small controller benchmark instead of live model or competition trials. Quarantine counts as a rejection for admission and remains scientifically inconclusive. A supported consistency check is separate from a supported discovery. Use exact digest and declared relations for duplicates. Do not infer semantic novelty, secrecy, physical acceleration or formal proof. The public release channel under test is GitHub only. Hosted checks, tag signing and external publication are separate authorizations.
 
-## Subsequent amendment
+## Subsequent registrations
 
 [E13](docs/validation/runtime-amendment.md) was registered separately after E12 registration and before local runtime changes. It covers total elapsed time across local stages and manual stopping. The exact earlier protocol and its confirmation transcripts remain unchanged. The subsequent run on the public graphs is exploratory replication. The [report](VALIDATION_REPORT.md) gives both source revisions.
+
+[E14](docs/validation/antt-protocol.md) separately registers an optional AnTT verification experiment using the public demonstration's closed arithmetic equality. It tests the intended artifact, a false statement, a substituted true statement with the same name, an unfinished proof and two checker-identity failures. It adds no release gate. The [workspace recovery study](docs/validation/relocation-amendment.md) separately records the criteria for testing restored copies of existing evidence. Neither supplement changes E12's scoring, population or conclusions.
