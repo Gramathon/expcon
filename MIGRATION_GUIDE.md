@@ -28,6 +28,12 @@ scratch=$(mktemp -d)
 
 [Recorded output](docs/validation/v1-migration.json) covers one v1 fixture with 91 inventoried files. Also run the [demo](docs/validation/README.md), [campaign example](docs/campaigns/README.md) and independent backend-specific tests. Compare hashes, output bytes or registered equivalence tolerances, error paths, runtime receipts and recovery from a fresh client. A matching version string alone is insufficient.
 
+## Verify the copy itself
+
+Keep the complete directory layout below `.expcon`. Older journals contain absolute paths from the original host. The candidate interprets the retained evidence reference by run and selected version inside the current workspace. It does not rewrite the journal, borrow files from the previous location or choose a newer version. Original paths in historical metadata remain descriptive. Use the controller's artifact view and current result. If the selected version is absent, restore that exact version from a trusted backup. A symlink to a live workspace is unsuitable for an independent copy.
+
+The [relocation controls](tests/research/test_relocation.py) cover an unavailable source, a live source with a damaged copy, missing selected versions and linked evidence. The [additional validation protocol](docs/validation/relocation-amendment.md) also checks copied study data. Treat virtual environments, external input paths, device leases and pending workers separately. A moved evidence store does not move a running job.
+
 ## Change clients deliberately
 
 Point a disposable client at the candidate's absolute `expcon-mcp` executable, with `--stdio --workspace` and the copied workspace. Test [tool discovery](docs/agent-integrations/README.md), history, evidence currentness and an approved new study. Use `expcon skill status` on the intended target, review any differences before replacing a skill and preserve the original. Do not mix controller generations writing the same workspace.

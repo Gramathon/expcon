@@ -379,7 +379,10 @@ def _fetch_once(workspace_root, run_id, output_dir, as_json):
     except KeyError:
         return {"status": "ERROR", "error": f"Run not found: {run_id}"}
     if run.metadata.get("evidence_path"):
-        return {"status": "FETCHED", "run_id": run_id, "evidence_path": run.metadata["evidence_path"]}
+        selected = locate_evidence(workspace_root, run)
+        if not selected.is_dir():
+            raise click.ClickException("Selected evidence is missing. Restore the original version.")
+        return {"status": "FETCHED", "run_id": run_id, "evidence_path": str(selected)}
     if run.backend == "local":
         backend: ExecutionBackend = LocalBackend(workspace_root)
     elif run.backend == "kaggle":

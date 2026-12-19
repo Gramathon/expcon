@@ -15,8 +15,17 @@ from expcon.util.path import contained_path
 
 
 def check_selected(root: Path, run: RunRecord) -> dict[str, Any]:
+    try:
+        evidence = locate_evidence(root, run)
+    except (ValueError, TypeError, OSError, RuntimeError):
+        return {
+            "verified": False,
+            "status": "FAIL",
+            "evidence_id": None,
+            "errors": ["INVALID_EVIDENCE_REFERENCE"],
+        }
     return EvidenceVerifier(
-        locate_evidence(root, run),
+        evidence,
         root / ".expcon/runs" / run.run_id / "bundle",
         expected_run=run,
     ).verify()

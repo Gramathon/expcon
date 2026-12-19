@@ -8,7 +8,7 @@ import uuid
 from pathlib import Path
 
 from expcon.evidence.evidence import EvidenceError
-from expcon.util.path import contained_path, require_regular_tree
+from expcon.util.path import contained_path, require_regular_tree, safe_identifier
 
 
 def collect_outputs(lifecycle, run, bundle: Path, raw: Path) -> Path:
@@ -75,9 +75,39 @@ def collect_outputs(lifecycle, run, bundle: Path, raw: Path) -> Path:
     return source
 
 
+def recorded_evidence(workspace: Path, run_id: str, reference: str) -> Path:
+    """Preserve the selected version, never the originating host's directory.
+
+    The released controller recorded absolute paths. A restored copy must not
+    silently verify a different, still-mounted workspace or another version.
+    """
+    root = Path(workspace).resolve()
+    identifier = safe_identifier(run_id)
+    parts = Path(reference).parts
+    prefix = (".expcon", "runs", identifier, "evidence_versions")
+    relative: tuple[str, ...]
+    if parts[-5:-1] == prefix:
+        relative = (*prefix, safe_identifier(parts[-1]))
+    else:
+        for suffix in (
+            (".expcon", "runs", identifier, "evidence"),
+            (".expcon", "fetched", identifier, "evidence"),
+            (".expcon", "fetched", identifier),
+        ):
+            if parts[-len(suffix) :] == suffix:
+                relative = suffix
+                break
+        else:
+            raise ValueError("INVALID_EVIDENCE_REFERENCE")
+    selected = contained_path(root, "/".join(relative))
+    if selected.resolve() != selected:
+        raise ValueError("INVALID_EVIDENCE_REFERENCE")
+    return selected
+
+
 def locate_evidence(workspace: Path, run) -> Path:
     if run.metadata.get("evidence_path"):
-        return Path(run.metadata["evidence_path"])
+        return recorded_evidence(workspace, run.run_id, run.metadata["evidence_path"])
     for path in (
         workspace / ".expcon/runs" / run.run_id / "evidence",
         workspace / ".expcon/fetched" / run.run_id / "evidence",
