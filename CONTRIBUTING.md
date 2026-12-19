@@ -18,7 +18,8 @@ limitations before proposing a change.
 ## Development checks
 
 The supported validation matrix is Python 3.10, 3.11, and 3.12 on Linux. From a
-checkout with `uv` installed:
+clean Git clone with `uv` installed, run the following checks. The release tests
+use the Git revision and the preserved v1 compatibility fixture from the clone.
 
 ```bash
 uv sync --locked --group dev --python 3.12

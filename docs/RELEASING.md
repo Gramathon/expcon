@@ -4,7 +4,9 @@ The last publication verified during the [baseline audit](../BASELINE_AUDIT.md) 
 
 ## Reproduce the local checks
 
-Use a clean Linux checkout with git, uv 0.12.5, Python 3.10, 3.11 and 3.12, Node 22.23.5 and npm. Allow disk space for several disposable environments and test workspaces. Dependency downloads may need network access. The command runs reviewed repository code including CPU studies. Choose a fresh output directory outside the checkout. Avoid a host with research credentials or private workloads.
+Use a clean Linux Git clone with uv 0.12.5, Python 3.10, 3.11 and 3.12, Node 22.23.5 and npm. Allow disk space for several disposable environments and test workspaces. Dependency downloads may need network access. The command runs reviewed repository code including CPU studies. Choose a fresh output directory outside the checkout. Avoid a host with research credentials or private workloads.
+
+The release suite needs Git history and the original v1 compatibility fixture. Historical root workspaces and legacy reports contain local diagnostic paths. They remain unchanged in the clone. [Git archive](https://git-scm.com/docs/git-archive) uses [export exclusions](../.gitattributes) for those directories. The packaged demo, CPU workload and public study traces remain in the source snapshot. Inspect any export before sharing it. Neither checkout history nor a working directory belongs in the list of six release assets.
 
 ```bash
 temporary=$(mktemp -d)

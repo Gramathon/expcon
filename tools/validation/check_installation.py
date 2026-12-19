@@ -67,15 +67,20 @@ def check_runtime(label, interpreter, wheel, sdist, report):
     execute("uv", "venv", target, "--python", interpreter)
     execute("uv", "pip", "install", "--python", python, wheel)
     execute("uv", "pip", "check", "--python", python)
-    probe = (
-        "import expcon,importlib.util,json,sys; from pathlib import Path; from importlib.resources import files; "
-        "assert importlib.util.find_spec('pytest') is None; "
-        "assert importlib.util.find_spec('mcp') is None; "
-        "assert Path(expcon.__file__).is_relative_to(Path(sys.prefix)); "
-        "assert files('expcon').joinpath('resources/schemas/experiment-v2.json').is_file(); "
-        "assert files('expcon').joinpath('resources/schemas/campaign-v1.json').is_file(); "
-        "print(json.dumps({'version':expcon.__version__,'python':sys.version.split()[0]}))"
-    )
+    probe = """
+import expcon, importlib.util, json, sys
+from pathlib import Path
+from importlib.resources import files
+
+if any(importlib.util.find_spec(name) for name in ("pytest", "mcp")):
+    raise ValueError("Expected the core package without extras")
+if not Path(expcon.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()):
+    raise ValueError("Package imported from outside the test environment")
+for schema in ("experiment-v2.json", "campaign-v1.json"):
+    if not files("expcon").joinpath("resources/schemas", schema).is_file():
+        raise ValueError("Missing installed schema " + schema)
+print(json.dumps({"version": expcon.__version__, "python": sys.version.split()[0]}))
+"""
     runtime = json.loads(execute(python, "-I", "-B", "-c", probe))
     if (
         not runtime["python"].startswith(label + ".")

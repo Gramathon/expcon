@@ -20,7 +20,8 @@ def main():
     contract = json.loads(args.contract.read_text())
     data = json.loads(args.dataset.read_text())
     train, test = data["train"], data["test"]
-    assert set(row["id"] for row in train).isdisjoint(row["id"] for row in test)
+    if not {row["id"] for row in train}.isdisjoint(row["id"] for row in test):
+        raise ValueError("PARTITION_OVERLAP")
     parameters = contract["scientific_parameters"]
     weights, bias = [0.0] * 4, 0.0
     for _ in range(parameters["epochs"]):

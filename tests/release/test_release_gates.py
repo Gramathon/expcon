@@ -1,11 +1,13 @@
 """Regression checks for version drift and immutable release payloads."""
 
 import hashlib
+import io
 import json
 import platform
 import runpy
 import subprocess
 import sys
+import tarfile
 from pathlib import Path
 
 import pytest
@@ -22,6 +24,22 @@ def test_release_run_identity(request, record_testsuite_property):
     record_testsuite_property("source_commit", revision)
     record_testsuite_property("python", platform.python_version())
     record_testsuite_property("selected", len(request.session.items))
+
+
+def test_export_omits_historical_workspaces_and_keeps_public_fixtures():
+    archive = subprocess.check_output(
+        ["git", "archive", "--worktree-attributes", "--format=tar", "HEAD"], cwd=ROOT
+    )
+    with tarfile.open(fileobj=io.BytesIO(archive)) as snapshot:
+        files = {entry.name for entry in snapshot if entry.isfile()}
+    assert not any(
+        file.startswith((".expcon/", "examples/", "docs/recovery/")) for file in files
+    )
+    assert {
+        "src/expcon/resources/examples/routes/producer.py",
+        "src/expcon/resources/examples/cpu/model.py",
+        "docs/validation/confirmation/report.json",
+    } <= files
 
 
 def test_version_gate_rejects_mismatches_and_syncs_rc(tmp_path):

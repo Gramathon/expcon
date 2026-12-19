@@ -12,6 +12,11 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 
+def require(condition, label):
+    if not condition:
+        raise ValueError("Validation failed for " + label)
+
+
 async def main():
     with tempfile.TemporaryDirectory(prefix="expcon-installed-mcp-") as workspace:
         env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
@@ -31,42 +36,56 @@ async def main():
                     / "docs/agent-integrations/expcon-tools-v2.json"
                 )
                 catalog = json.loads(snapshot.read_text())
-                assert catalog["tools"] == {
-                    tool.name: {
-                        "inputSchema": tool.inputSchema,
-                        "outputSchema": tool.outputSchema,
+                require(
+                    catalog["tools"]
+                    == {
+                        tool.name: {
+                            "inputSchema": tool.inputSchema,
+                            "outputSchema": tool.outputSchema,
+                        }
+                        for tool in tools.tools
+                    },
+                    "installed MCP catalog",
+                )
+                require(
+                    {
+                        "experiment_freeze",
+                        "experiment_review",
+                        "campaign_run",
+                        "campaign_checkpoint",
+                        "research_prior",
+                        "experiment_resources",
+                        "experiment_stop",
                     }
-                    for tool in tools.tools
-                }
-                assert {
-                    "experiment_freeze",
-                    "experiment_review",
-                    "campaign_run",
-                    "campaign_checkpoint",
-                    "research_prior",
-                    "experiment_resources",
-                    "experiment_stop",
-                } <= names
-                assert len(names) == 34
-                assert "verifier_install" not in names
+                    <= names,
+                    "research controls",
+                )
+                require(len(names) == 34, "tool count")
+                require("verifier_install" not in names, "operator-only provisioning")
                 result = await client.call_tool("expcon_doctor", {})
-                assert not result.isError
+                require(not result.isError, "doctor response")
                 data = result.structuredContent
-                assert data["version"] == version("expcon")
-                assert data["workspace"] == workspace
-                assert data["protocol"]["tool_schema"] == "expcon-tools-v2"
-                assert data["protocol"] == catalog["capabilities"]
+                require(data["version"] == version("expcon"), "controller version")
+                require(data["workspace"] == workspace, "client workspace")
+                require(
+                    data["protocol"]["tool_schema"] == "expcon-tools-v2", "tool schema"
+                )
+                require(data["protocol"] == catalog["capabilities"], "capabilities")
                 schema = await client.call_tool(
                     "expcon_schema", {"name": "campaign-v1"}
                 )
-                assert (
+                require(
                     schema.structuredContent["properties"]["schema_version"]["const"]
-                    == 1
+                    == 1,
+                    "campaign schema",
                 )
                 blocked = await client.call_tool(
                     "campaign_inspect", {"campaign_id": "absent"}
                 )
-                assert blocked.structuredContent["code"] == "RECORD_NOT_FOUND"
+                require(
+                    blocked.structuredContent["code"] == "RECORD_NOT_FOUND",
+                    "missing record diagnostic",
+                )
                 print(
                     json.dumps(
                         {
