@@ -112,6 +112,22 @@ def _alternative(study, body):
         ("import time; time.sleep(5)", "CHECKER_TIMEOUT"),
         ("print('a'*66000)", "CHECKER_RESPONSE_TOO_LARGE"),
         (
+            """print('{"protocol":"wrong","decision":"ACCEPT"}')""",
+            "INVALID_CHECKER_PROTOCOL",
+        ),
+        (
+            """print('{"protocol":"expcon-review-v1","decision":"ACCEPT","observations":[8]}')""",
+            "INVALID_OBSERVATIONS",
+        ),
+        (
+            """print('{"protocol":"expcon-review-v1","decision":"REJECT","reason":"bad reason"}')""",
+            "INVALID_REJECTION",
+        ),
+        (
+            """print('{"protocol":"expcon-review-v1","decision":"SUPPORTED"}')""",
+            "INVALID_DECISION",
+        ),
+        (
             """print('{"protocol":"expcon-review-v1","decision":"ACCEPT","observations":{"saving":2,"optimal":1}}')""",
             "VERIFIER_DISAGREEMENT",
         ),
@@ -300,6 +316,18 @@ def test_e07_distinct_case_maps_then_corrupt_pin(study):
     )
     assert result["status"] == "BLOCKED"
     assert not study.service.lifecycle.list_runs()
+
+
+def test_e07_repeated_fixture_id_and_declared_dataset_digest(study):
+    pin = add_confirmation(study, {"unseen": "different"})
+    data = study.contract()
+    data["data"]["datasets"] = [{"sha256": pin}]
+    with pytest.raises(ContractError, match="CONFIRMATION_EXPOSED"):
+        ExperimentContract(data)
+    data["data"]["datasets"] = []
+    data["evaluation"]["review"]["fixtures"][1]["id"] = "graph"
+    with pytest.raises(ContractError, match="DUPLICATE_FIXTURE_ID"):
+        ExperimentContract(data)
 
 
 def test_e07_ambiguous_artifact_not_recomputed(study):

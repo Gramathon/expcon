@@ -75,6 +75,36 @@ def test_e07_confirmation_disallowed_in_declared_source(study):
         freeze(study.service, spec)
 
 
+@pytest.mark.parametrize("role", ["dataset", "config", "nested_config", "lock"])
+def test_e07_confirmation_disallowed_in_declared_files(study, role):
+    source = confirmation_tree(study) / "tests.json"
+    spec = study.contract()
+    ref = "experiments/holdout"
+    destination = "renamed.json"
+    if role == "dataset":
+        spec["data"]["datasets"] = [{"path": destination}]
+    elif role == "config":
+        spec["execution"]["configs"] = [destination]
+    elif role == "nested_config":
+        destination = "configs/nested/other.json"
+    else:
+        destination = "fixtures/tests.json"
+        spec["environment"]["dependency_lock"] = {
+            "path": destination,
+            "sha256": study.policy["fixtures"][-1]["sha256"],
+        }
+    study.service.init(ref, spec)
+    if role != "lock":
+        target = study.root / ref / destination
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(source.read_bytes())
+    study.service.inspect(ref)
+    with pytest.raises(ContractOperationError, match="CONFIRMATION_EXPOSED"):
+        study.service.validate(ref)
+    assert not (study.root / ref / "contract.lock.json").exists()
+    assert not study.service.lifecycle.list_runs()
+
+
 def test_e07_confirmation_disallowed_in_input_tree(study):
     directory = confirmation_tree(study)
     spec = study.contract()
@@ -99,6 +129,48 @@ def test_e07_confirmation_disallowed_in_input_tree(study):
             True,
         )
     assert not study.service.lifecycle.list_runs()
+
+
+def test_e07_disjoint_config_and_dataset_are_valid_through_preflight(study):
+    confirmation_tree(study)
+    spec = study.contract()
+    spec["data"]["datasets"] = [{"path": "observed.json"}, "external-name"]
+    spec["execution"]["configs"] = ["recipe.json"]
+    ref = "experiments/review"
+    study.service.init(ref, spec)
+    for filename in ("recipe.json", "observed.json"):
+        (study.root / ref / filename).write_text('{"training":"example"}')
+    study.service.inspect(ref)
+    study.service.validate(ref)
+    assert study.service.preflight(ref)["status"] == "PASS"
+
+
+@pytest.mark.parametrize(
+    ("create", "error"),
+    [(True, "DATASET_DIGEST_MISMATCH"), (False, "DECLARED_DATASET_UNAVAILABLE")],
+)
+def test_e07_local_dataset_path_must_agree_with_declared_identity(study, create, error):
+    spec = study.contract()
+    spec["data"]["datasets"] = [{"path": "training.json", "sha256": "0" * 64}]
+    ref = "experiments/review"
+    study.service.init(ref, spec)
+    if create:
+        (study.root / ref / "training.json").write_text('{"training":"example"}')
+    study.service.inspect(ref)
+    with pytest.raises(ContractOperationError, match=error):
+        study.service.validate(ref)
+
+
+@pytest.mark.parametrize("field", ["dataset", "config"])
+def test_e07_ambiguous_declared_file_list_refused(study, field):
+    confirmation_tree(study)
+    spec = study.contract()
+    if field == "dataset":
+        spec["data"]["datasets"] = {"test": {"path": "role.json"}}
+    else:
+        spec["execution"]["configs"] = "role.json"
+    with pytest.raises(ContractError):
+        study.service.init("experiments/ambiguous", spec)
 
 
 def test_e08_bad_checker_blocks_before_reservation(study):

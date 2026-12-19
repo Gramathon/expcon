@@ -73,6 +73,23 @@
     },
     "data": {
       "type": "object",
+      "properties": {
+        "datasets": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {"type": "string", "minLength": 1},
+              {
+                "type": "object",
+                "properties": {
+                  "path": {"type": "string", "minLength": 1},
+                  "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+                }
+              }
+            ]
+          }
+        }
+      },
       "additionalProperties": true
     },
     "execution": {
@@ -100,6 +117,11 @@
         "requirements": {
           "type": "object",
           "additionalProperties": true
+        },
+        "configs": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
         },
         "invocation": {
           "type": "object",

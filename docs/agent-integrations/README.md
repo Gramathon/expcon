@@ -29,7 +29,14 @@ claude mcp add --transport stdio expcon -- /absolute/controller/bin/expcon-mcp -
 claude mcp get expcon
 ```
 
-In fresh temporary client configurations the first pair stored the expected stdio command on Codex CLI 0.179.0. Claude Code 2.1.263 also reported a connected server. No model invocation was tested on either. Inspect the reported workspace with `expcon_doctor`. A client may prefix tool names. In discovery, require the expected `protocol.tool_schema`, experiment and campaign versions and local runtime capability. `expcon-tools-v2` is the EXPCON catalog version, independent of the negotiated MCP transport version.
+With fresh temporary client configurations, Codex CLI 0.179.0 stored the reviewed command. Its [app server](https://developers.openai.com/codex/app-server/) returned all 34 tools with the expected input and output schemas. Claude Code 2.1.263 reported a connected server. These [observations](../validation/client-discovery.json) cover discovery in Codex and a connection in Claude Code. Neither client invoked a model. The [optional probe](../../tools/validation/client_discovery.py) creates separate temporary settings for both installed clients. Run it with a reviewed MCP-enabled virtual environment, on a host with the two CLIs on PATH. It uses the Codex app server's experimental status API and the CLI's English connection message. Other versions can change these interfaces.
+
+```bash
+scratch=$(mktemp -d)
+python3 -I tools/validation/client_discovery.py "$scratch/clients" /absolute/controller/bin/expcon-mcp
+```
+
+Inspect the reported workspace and controller version with `expcon_doctor`. A client may prefix tool names. In discovery, require the expected `protocol.tool_schema`, experiment and campaign versions and local runtime capability. `expcon-tools-v2` is the EXPCON catalog version, independent of the negotiated MCP transport version. In the tested installation the MCP handshake's `serverInfo.version` was the SDK version 1.30.0. The controller reported 0.3.0rc1 through its own diagnostic tool.
 
 For Pi use the [packaged extension](../../integrations/pi-expcon/README.md). It supplies a research skill and points the host at the Python controller. A configured server of the same name takes precedence. Check `/mcp` and `/expcon-status`. Test SoL-Pi separately. A local Streamable HTTP service is also available with `expcon-mcp --workspace /absolute/research` at `http://127.0.0.1:7680/mcp`. No public or multi-user deployment is supported.
 

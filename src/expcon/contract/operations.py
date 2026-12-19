@@ -25,7 +25,6 @@ from expcon.lifecycle.experiment_state import ExperimentLifecycle
 from expcon.hashing.manifest import compute_directory_manifest
 from expcon.util.path import find_workspace_root
 from expcon.bundle.source import (
-    SourceResolutionError,
     legacy_source_manifest,
     resolve_entrypoints,
     resolve_source_closure,
@@ -94,14 +93,13 @@ def validate_experiment(experiment_dir: Path | str) -> dict[str, Any]:
         contained_path(experiment_dir, contract.get("evaluation", "metrics_file", default="metrics.json"))
     except (InvocationError, ValueError) as exc:
         issues.append(str(exc))
+    from expcon.bundle.bundle import BundleError, v3_payload_files
+
     try:
         closure = resolve_source_closure(experiment_dir, contract)
         if contract.schema_version == 2:
-            from expcon.verification.policy import check_exposure
-            digests = [item.sha256 for item in resolve_entrypoints(experiment_dir, contract)]
-            digests.extend(entry.sha256 for entry in closure.entries)
-            check_exposure(contract.data, digests)
-    except (SourceResolutionError, ValueError) as exc:
+            v3_payload_files(experiment_dir, contract, closure)
+    except (BundleError, OSError, ValueError) as exc:
         issues.append(str(exc))
 
     # Check required outputs
