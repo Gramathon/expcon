@@ -30,6 +30,24 @@ For an [installed wheel](../INSTALLATION.md) the demo needs only `expcon demo --
 
 The lifecycle, process execution, verification and stored outcomes are real. The proposer, intentional estimator defect and successor choice are scripted. The [architecture diagram](../architecture/README.md) shows the control boundaries.
 
+## How long the demo took
+
+One [timed installation](wheel-demo.json) of the core wheel built from `ebc3c15aca12416d290b58d391d0fafbc4649187` took **5.51 seconds** through independent replay on Linux x86-64. This includes a new virtual environment, dependency installation into it, `uv pip check`, the demo itself (4.58 seconds) and the external replay. Python 3.12.13, uv 0.12.5, the verified wheel and the reproduction script were already present. The local uv cache started empty. Network conditions and upstream caches were uncontrolled. The output of the independent replay matched [the recorded file](demo-replay.json) byte for byte. No estimate of cold host setup time or other machines follows from one observation.
+
+To repeat from the repository root, set `wheel` to the absolute path to the authenticated wheel. The brace group is timed as a unit in Bash.
+
+```bash
+scratch=$(mktemp -d)
+export UV_CACHE_DIR="$scratch/uv-cache" UV_PYTHON_DOWNLOADS=never
+time {
+  uv --no-config venv --python 3.12 "$scratch/controller" &&
+  uv --no-config pip install --python "$scratch/controller/bin/python" "$wheel" &&
+  uv --no-config pip check --python "$scratch/controller/bin/python" &&
+  "$scratch/controller/bin/expcon" demo --workspace "$scratch/routes" &&
+  python3 -I tools/validation/reproduce_demo.py "$scratch/routes"
+}
+```
+
 ## Further tests
 
 * [Campaign example](../campaigns/README.md) follows a negative control through intervention and replication.
