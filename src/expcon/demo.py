@@ -30,17 +30,21 @@ GRAPH = {
 }
 
 
-def prepare(root: Path, graph: dict) -> dict:
+def prepare_workspace(root: Path, project: str) -> None:
     """Create a fresh example workspace. Never install into an existing workspace."""
     root.mkdir(parents=True, exist_ok=False)
-    (root / "pyproject.toml").write_text('[project]\nname="route-study"\nversion="1"\n')
+    (root / "pyproject.toml").write_text(f'[project]\nname="{project}"\nversion="1"\n')
     if not (Path(sys.prefix) / "bin/python").is_file():
         raise ValueError("Run the demo in an installed virtual environment")
     (root / ".venv").symlink_to(sys.prefix, target_is_directory=True)
     (root / "workload.lock").write_text(
-        'version=1\nrequires-python=">=3.10"\n[[package]]\nname="route-study"\n'
+        f'version=1\nrequires-python=">=3.10"\n[[package]]\nname="{project}"\n'
         'version="1"\nsource={virtual="."}\ndependencies=[]\n'
     )
+
+
+def prepare(root: Path, graph: dict) -> dict:
+    prepare_workspace(root, "route-study")
     resources = files("expcon").joinpath("resources/examples/routes")
     for name in ("producer", "enumerate_paths", "relax"):
         (root / f"{name}.py").write_bytes(resources.joinpath(f"{name}.py").read_bytes())

@@ -49,6 +49,12 @@ The [assembly controls](tests/release/test_release_gates.py) include mismatched 
 
 The [packing protocol](tools/validation/scientific/v1/README.md) is evaluated separately on each candidate. The [scientific CI guide](docs/validation/scientific-integrity.md) explains how to obtain that build's `SCIENTIFIC_VALIDATION_REPORT.md`, raw observations, independent calculations, provenance manifest and reproduction steps. Compare the commit and wheel SHA-256 to the actual release assets. `reports.scientific` in the accompanying validation summary retains measured results across releases. A correct negative disposition passes this test. Each incorrect disposition, including a false rejection, fails it.
 
+## E16 · Rattle zlib
+
+The [registered test](docs/validation/rattle-zlib-protocol.md) used a 2,432-byte log and a three-byte message. The full log stream saved 2,135 bytes. The truncated stream appeared to save one more byte and yielded all the text, yet failed the complete-stream check. The short message round-tripped and grew by eight bytes. Its claim was unsupported.
+
+A second live execution and a recorded replay matched the [three receipts](docs/validation/rattle-zlib-results.json). The independent reader parsed the DEFLATE body and checked the wrapper separately. The Python reader and reviewer share the host zlib library. The [guide](docs/validation/rattle-zlib.md) describes this limitation and the assumptions behind the Rattle build.
+
 ## E12 · Paired results
 
 A volatile controller and B JSONL accept positive producer estimates. C and D recompute the witness independently. D adds an explicit campaign and a harness that coalesces repeated designs. Each graph got the same five proposals, CPU workload, starting information, deterministic proposer, 120-second arm limit, no language model or model tokens, and a process restart after the first proposal. Arm order was shuffled per seed. The outer controller registered and adjudicated each comparison. An independent program enumerated all 16 ordered subsets of the four interior vertices. All 48 arms completed. No time-to-discovery values were censored.

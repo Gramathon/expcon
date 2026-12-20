@@ -25,7 +25,45 @@ def emit(result: dict, as_json: bool) -> None:
         raise click.exceptions.Exit(1)
 
 
+def _show_zlib(report: dict) -> None:
+    live = report["mode"] == "live"
+    mode = "Live Rattle binaries" if live else "Recorded streams (Rattle did not run)"
+    click.echo(f"EXPCON   •   Rattle zlib   •   {mode}")
+    click.echo("Can a complete stream restore every byte and take less space?")
+    click.echo("The demo removes one checksum byte from the first stream.")
+    for row in report["runs"]:
+        receipt = row["receipt"]
+        click.echo(
+            f"\n{row['arm']}   {row['input_bytes']} → {row['stream_bytes']} bytes"
+            f"   apparent saving {row['estimated_saving']:+d}"
+        )
+        prefix = "matched" if row["prefix_matches"] else "differed"
+        click.echo(
+            f"  Text {prefix}   Rattle decoder exit {receipt['decoder_exit']}"
+            f"   evidence {row['evidence_status']}"
+        )
+        check = row["review"]["checks"][0]
+        if check["decision"] == "REJECT":
+            note = check["reason"]
+        else:
+            saving = check["observations"]["saved_bytes"]
+            note = f"Saved {saving} bytes" if saving > 0 else f"Grew by {-saving} bytes"
+        click.echo(
+            f"  {note}   {row['independent_verification']} / {row['scientific_verdict']}"
+        )
+    click.echo(f"\nHistory retained in {report['workspace']}")
+    click.echo("From that directory run expcon prior --json")
+
+
 @click.command("demo")
+@click.argument(
+    "example", type=click.Choice(["routes", "rattle-zlib"]), default="routes"
+)
+@click.option(
+    "--rattle-bin",
+    type=click.Path(path_type=Path),
+    help="Run the pinned native tools from bazel-bin/examples/zlib. Omit to replay recorded streams.",
+)
 @click.option(
     "--workspace",
     type=click.Path(path_type=Path),
@@ -33,12 +71,25 @@ def emit(result: dict, as_json: bool) -> None:
     show_default=True,
 )
 @click.option("--json", "as_json", is_flag=True)
-def demo_cmd(workspace, as_json):
-    """Run the scripted route study in a new directory."""
+def demo_cmd(example, rattle_bin, workspace, as_json):
+    """Run the route study (default) or the Rattle zlib study in a new directory."""
+    if rattle_bin is not None and example != "rattle-zlib":
+        raise click.UsageError("--rattle-bin requires the rattle-zlib example.")
     if workspace.exists() or workspace.is_symlink():
         raise click.ClickException(
             "Choose a new directory. Existing demo history is protected."
         )
+    if example == "rattle-zlib":
+        from expcon.zlib_demo import HINTS, demonstrate_zlib
+
+        report = response(demonstrate_zlib, workspace, rattle_bin)
+        if report.get("code") in HINTS:
+            report["hint"] = HINTS[report["code"]]
+        if as_json or report.get("status") == "BLOCKED":
+            emit(report, as_json)
+        else:
+            _show_zlib(report)
+        return
     report = demonstrate(workspace)
     if as_json:
         _output(report, True)

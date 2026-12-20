@@ -77,9 +77,19 @@ The [replay](tools/validation/reproduce_demo.py) finds no valid saving for the s
 
 </details>
 
+### Try it with Rattle and zlib
+
+Which would you keep, a 296-byte file or a 297-byte file? A streaming reader recovers every line of the log from both. The smaller one is missing a checksum byte. A third test shows how a valid stream can turn three bytes into eleven.
+
+```bash
+uv run --locked --python 3.12 --no-dev expcon demo rattle-zlib --workspace "$(mktemp -d)/zlib"
+```
+
+This runs three fresh experiments with **recorded Rattle streams**. Python checks the bytes and EXPCON applies the size rule. See the [output](docs/validation/rattle-zlib-output.txt) or [run the native programs and reproduce the decisions](docs/validation/rattle-zlib.md).
+
 ## How a claim earns support
 
-Both runs say `VERIFIED` because the files match the run records. To earn `SUPPORTED`, a route also has to be legal, cheaper than 15 and optimal.
+Both route experiments say `VERIFIED` because the files match the run records. To earn `SUPPORTED`, a route also has to be legal, cheaper than 15 and optimal.
 
 [One checker](src/expcon/resources/examples/routes/enumerate_paths.py) lists all possible paths. [The other](src/expcon/resources/examples/routes/relax.py) computes shortest distances from the edge costs. Neither uses the planner’s estimate.
 

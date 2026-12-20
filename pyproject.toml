@@ -75,6 +75,7 @@ expcon = [
     "resources/kaggle_bootstrap.py",
     "resources/examples/cpu/*",
     "resources/examples/routes/*",
+    "resources/examples/rattle_zlib/*",
 ]
 
 [tool.pytest.ini_options]

@@ -20,6 +20,8 @@ FORMAT_PATHS = [
     "src/expcon/cli/research.py",
     "src/expcon/campaign.py",
     "src/expcon/demo.py",
+    "src/expcon/zlib_demo.py",
+    "src/expcon/resources/examples/rattle_zlib",
     "src/expcon/resources/examples/routes",
     "tests/research",
     "tests/release",

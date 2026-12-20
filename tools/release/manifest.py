@@ -181,6 +181,16 @@ def package_gate(evidence, label, version, wheel, sdist):
         },
         name,
     )
+    zlib_demo = row.get("zlib_demo", {})
+    require(
+        zlib_demo.get("protocol") == "rattle-zlib-v1"
+        and zlib_demo.get("mode") == "recorded"
+        and zlib_demo.get("independent_replay") == "PASS"
+        and zlib_demo.get("verdicts") == ["INCONCLUSIVE", "NOT_SUPPORTED", "SUPPORTED"]
+        and type(zlib_demo["seconds"]) in (float, int)
+        and 0 < zlib_demo["seconds"] <= 300,
+        name,
+    )
     demo = row["demo"]
     require(demo["independent_replay"] == "PASS", name)
     require(
@@ -199,6 +209,8 @@ def package_gate(evidence, label, version, wheel, sdist):
         "sdist_installed": True,
         "demo_seconds": float(demo["seconds"]),
         "demo_replay": "PASS",
+        "zlib_recorded_replay": "PASS",
+        "zlib_demo_seconds": float(zlib_demo["seconds"]),
         "runtime_controls": row["runtime_controls"],
         "skill_version": version["python"],
         "tool_schema": mcp["tool_schema"],
@@ -367,7 +379,7 @@ def create(directory, evidence, tag):
     notes = (
         f"# EXPCON {tag}\n\n"
         f"Built from `{sha}`. Python `{version['python']}` and Pi `{version['pi']}`.\n\n"
-        "This candidate adds opt-in independent review, campaign recovery, local time limits, manual stop and a route demonstration. "
+        "This candidate adds opt-in independent review, campaign recovery, local time limits, manual stop and demos for routes and recorded Rattle zlib streams. "
         "Use the verified wheel asset in a fresh virtual environment. The PyPI name belongs to a different project.\n\n"
         "See `validation-summary.json` for the local CPU, packaging, installed MCP, Pi, "
         "tamper, replay and repeat-build gates. The scientific entry contains measured packing controls, "

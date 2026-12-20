@@ -20,6 +20,8 @@ python3 -I tools/validation/reproduce_demo.py "$scratch/routes"
 
 The demo creates a fresh synthetic workspace and links its interpreter. A real research workspace should retain its own workload environment, dependency lock and input bindings. Never point a new editable install at an active campaign.
 
+To try compression, run `expcon demo rattle-zlib --workspace "$scratch/zlib"`. The wheel provides a recorded example. [Native execution and independent reproduction](validation/rattle-zlib.md) are optional.
+
 ## From verified release assets
 
 Start in the release directory with all six files. First authenticate their origin. For a published version verify provenance as described in [the release process](RELEASING.md). A local checksum file only tests against the copy you trust. Confirm the source revision and expected checksums separately.
