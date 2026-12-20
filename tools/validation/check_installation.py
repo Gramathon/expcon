@@ -141,6 +141,39 @@ print(json.dumps({"version": expcon.__version__, "python": sys.version.split()[0
         "seconds": elapsed,
         "independent_replay": replay["status"],
     }
+    zlib_demo = scratch / "zlib"
+    start = time.monotonic()
+    result = json.loads(
+        execute(cli, "demo", "rattle-zlib", "--workspace", zlib_demo, "--json")
+    )
+    elapsed = time.monotonic() - start
+    replay = json.loads(
+        execute(
+            python,
+            "-I",
+            "-S",
+            "-B",
+            Path(__file__).with_name("reproduce_zlib.py").resolve(),
+            zlib_demo,
+        )
+    )
+    verdicts = [item["scientific_verdict"] for item in result["runs"]]
+    if (
+        elapsed > 300
+        or result["mode"] != "recorded"
+        or replay["status"] != "PASS"
+        or replay["mode"] != result["mode"]
+        or replay["protocol"] != result["protocol"]
+        or verdicts != [r["verdict"] for r in replay["results"]]
+    ):
+        raise ValueError("Zlib demo or its independent replay failed")
+    row["zlib_demo"] = {
+        "seconds": elapsed,
+        "mode": result["mode"],
+        "verdicts": verdicts,
+        "protocol": result["protocol"],
+        "independent_replay": replay["status"],
+    }
     row["runtime_controls"] = json.loads(
         execute(
             python,

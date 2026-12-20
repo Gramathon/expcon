@@ -1,0 +1,176 @@
+{
+  "protocol": "rattle-zlib-v1",
+  "registered_at_commit": "cb0670f886d82a13f2974e00bece507d6fa5ee15",
+  "scope": "Scripted exploratory study. One Linux host. One CLI timing per mode, excluding installation and tool builds.",
+  "source_sha256": {
+    "src/expcon/resources/examples/rattle_zlib/recording.json": "fa980ca4606aa737c573f734c1bdb9b507baadb5ddf867bc7fd49bfb22fc0cc1",
+    "docs/validation/rattle-zlib-protocol.md": "673e885923a5fe7b6e59b9fe239148caf43d38c9bd150603377e07606ecb22f0",
+    "src/expcon/demo.py": "40e3b712d14602942c6b9841bed2788df36bb78bea047ddcd9a542733fcce3ac",
+    "src/expcon/zlib_demo.py": "e3586c47703eaf97aa8436457fa10a9cb2b60933ad2671d7277204aaff151b7b",
+    "src/expcon/cli/research.py": "5ca0d891a14d7619186f35fea38e307a4c05385fa0c9d6c0c73860be11c92d72",
+    "tools/validation/reproduce_zlib.py": "f08073f9d98849a654a54c2dece69e2445da885ef5543ddd979a5f1067562a93",
+    "src/expcon/resources/examples/rattle_zlib/producer.py": "d34cb6ae5c930e0310fdb26ce437c6bb622c2f39954ba574b1dd4da2f7af7806",
+    "src/expcon/resources/examples/rattle_zlib/reviewer.py": "f4e5e035b8d12b19db64ebef55b2a74c513d06b98662cb7bb806f0f1914fedcb"
+  },
+  "rattle": {
+    "revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "bazel": "9.3.1",
+    "bootstrap_seconds": 29773,
+    "bootstrap_stages_4_and_5_identical": true,
+    "zlib_build_seconds_with_warm_dependencies": 1086,
+    "build_log_checks": {
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "actions": {
+        "RattleLogic": 2,
+        "RattlePublish": 2,
+        "RattleTheorem": 40,
+        "RattleVerdict": 2
+      },
+      "checks": {
+        "compress": {
+          "cached": false,
+          "label": "//examples/zlib/compress:compress",
+          "publish_exit": 0,
+          "runner": "linux-sandbox",
+          "verdict_exit": 0,
+          "verdict_matches_published_bytes": true
+        },
+        "decompress": {
+          "cached": false,
+          "label": "//examples/zlib/decompress:decompress",
+          "publish_exit": 0,
+          "runner": "linux-sandbox",
+          "verdict_exit": 0,
+          "verdict_matches_published_bytes": true
+        }
+      },
+      "binary_sha256": {
+        "compress": "b3a0e4fcc9d8275f8888a942811068490cbe7bc134c8160459e231156e0a10fc",
+        "decompress": "ac16195dda98381eae965f9141e9d732cb99711c010b6d55c85c5c15648f0a16"
+      }
+    }
+  },
+  "capture": {
+    "python": "3.12.13",
+    "mode": "live",
+    "replay_status": "PASS"
+  },
+  "cli": {
+    "source_install": "uv sync --locked --python 3.12 --no-dev",
+    "python": "3.12.14",
+    "host": "Linux x86_64",
+    "zlib": "1.3.2",
+    "recorded": {
+      "cli_seconds": 4.7,
+      "replay_status": "PASS",
+      "runs": [
+        {
+          "run_id": "run-truncated-f966d3ee",
+          "experiment_id": "truncated",
+          "contract_hash": "b15410dedd6edc1c6eef51198e0e23ef749b70952875db67cf3b7d7c95e3cf97",
+          "bundle_id": "a72deb063335f5c3020198a9063016ad3e659b79f7c855adf148a5e70efcb050",
+          "evidence_id": "ev-run-truncated-f966d3ee-f73c322997cb43bdb47936257714916c",
+          "review_inputs_sha256": "e90887ebaa3a6f4a373cfb5699b6623a40ca1cc490a937baa36489565e2f4740"
+        },
+        {
+          "run_id": "run-tiny-fcf53ba3",
+          "experiment_id": "tiny",
+          "contract_hash": "a6ac01a35e09619ab9505b010f28a23848203f61ac94fbcc90f56053b33496d7",
+          "bundle_id": "e4cabe1f71f7f25b082d364da4576dda6e0259076a0e310c64189300547ca8be",
+          "evidence_id": "ev-run-tiny-fcf53ba3-d30722a5a9ac4081b6601b66615f846a",
+          "review_inputs_sha256": "6f7d74559048616eb672bcd53ab8b187a2f4f956949bfa482d7ca86dee79ae83"
+        },
+        {
+          "run_id": "run-complete-3f2a0e87",
+          "experiment_id": "complete",
+          "contract_hash": "16482681d05843042cd9b1bfb143b955adba255406f38761755e42fb4068e2e5",
+          "bundle_id": "e23ce50646c39b211b925588c1cd1d5c425b264e1561de25ceb1f6f4902e17a6",
+          "evidence_id": "ev-run-complete-3f2a0e87-1dbee5ab6dd5434daa071d953ba10648",
+          "review_inputs_sha256": "66472dccc414ef6947d3b6feb03d062aee70e487a550c149bad4c72c44feb98e"
+        }
+      ]
+    },
+    "live": {
+      "cli_seconds": 4.42,
+      "replay_status": "PASS",
+      "runs": [
+        {
+          "run_id": "run-truncated-5252d9c4",
+          "experiment_id": "truncated",
+          "contract_hash": "782024df9c7a258abab34cf692ffd5fffb9c424259ec6ceb27a03cc5d6eee6c9",
+          "bundle_id": "0f1e4b83da8e6f6d957568bbf81f1f0bccff343562a8594866282a77ae52fd14",
+          "evidence_id": "ev-run-truncated-5252d9c4-c690c79198374a008fee4d7526a5962e",
+          "review_inputs_sha256": "51f9177c17224d8ba55b10a5828b8c9abaa34fd4e59f467957e1d05e6c622220"
+        },
+        {
+          "run_id": "run-tiny-6a2ec323",
+          "experiment_id": "tiny",
+          "contract_hash": "967b4fe23662008d7f1cec3884913b03dc42151cb046bb8f7473bf1749371f13",
+          "bundle_id": "34cd3ea845d94604b86d69c8bd79d608950e48e75c27904cdef5f3b8dd8bef7b",
+          "evidence_id": "ev-run-tiny-6a2ec323-4c08e61cd7704d0ea1ebb7218b77c8d2",
+          "review_inputs_sha256": "eb97dcdb7798d88ed303184b0e797bce2fa9c1c45ba6a059429330a3f3a25ad8"
+        },
+        {
+          "run_id": "run-complete-bdecdd3f",
+          "experiment_id": "complete",
+          "contract_hash": "b559a41e7ebaed16c883ee4bcf5a9b99ab17b14e572613918d76b23221b886e2",
+          "bundle_id": "5e4b10f42312d7a103532ab97e6617e1bac71c5ec3dbbb246114aa37367506de",
+          "evidence_id": "ev-run-complete-bdecdd3f-be4f0b5a22654e259985b94d42304715",
+          "review_inputs_sha256": "0baeb8ae1cb97b168ef1daf7b7e5da8a66bfc0b533e879c8a80fb39a3e3dc6ef"
+        }
+      ]
+    }
+  },
+  "outcomes": [
+    {
+      "arm": "truncated",
+      "input_bytes": 2432,
+      "stream_bytes": 296,
+      "saved_bytes": null,
+      "verdict": "INCONCLUSIVE",
+      "execution_status": "COMPLETED",
+      "contract_status": "COMPLIANT",
+      "evidence_status": "VERIFIED",
+      "prefix_matches": true,
+      "estimated_saving": 2136,
+      "independent_verification": "QUARANTINED",
+      "reproducibility": "NOT_EVALUATED",
+      "rattle_decoder_exit": 2,
+      "reasons": [
+        "strict_zlib:TRUNCATED_STREAM"
+      ]
+    },
+    {
+      "arm": "tiny",
+      "input_bytes": 3,
+      "stream_bytes": 11,
+      "saved_bytes": -8,
+      "verdict": "NOT_SUPPORTED",
+      "execution_status": "COMPLETED",
+      "contract_status": "COMPLIANT",
+      "evidence_status": "VERIFIED",
+      "prefix_matches": true,
+      "estimated_saving": -8,
+      "independent_verification": "AGREED",
+      "reproducibility": "NOT_EVALUATED",
+      "rattle_decoder_exit": 0,
+      "reasons": []
+    },
+    {
+      "arm": "complete",
+      "input_bytes": 2432,
+      "stream_bytes": 297,
+      "saved_bytes": 2135,
+      "verdict": "SUPPORTED",
+      "execution_status": "COMPLETED",
+      "contract_status": "COMPLIANT",
+      "evidence_status": "VERIFIED",
+      "prefix_matches": true,
+      "estimated_saving": 2135,
+      "independent_verification": "AGREED",
+      "reproducibility": "NOT_EVALUATED",
+      "rattle_decoder_exit": 0,
+      "reasons": []
+    }
+  ]
+}

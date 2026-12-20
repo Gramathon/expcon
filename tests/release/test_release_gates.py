@@ -169,6 +169,13 @@ def fixture_reports(release, evidence, command, current):
                         "events": [{"returncode": 0, "stderr": "PRIVATE-DIAGNOSTICS"}],
                         "runtime": {"python": runtime, "version": version},
                         "skill_version": version,
+                        "zlib_demo": {
+                            "independent_replay": "PASS",
+                            "protocol": "rattle-zlib-v1",
+                            "mode": "recorded",
+                            "verdicts": ["INCONCLUSIVE", "NOT_SUPPORTED", "SUPPORTED"],
+                            "seconds": 3,
+                        },
                         "demo": {
                             "independent_replay": "PASS",
                             "decisions": [
@@ -281,6 +288,7 @@ def fixture_reports(release, evidence, command, current):
         "suite_truncated",
         "install",
         "demo",
+        "zlib_demo",
         "test",
         "pi",
         "replay",
@@ -340,11 +348,13 @@ def test_release_refuses_missing_or_negative_evidence(release_inputs, gate):
             changed = old.replace('name="selected" value="', 'name="selected" value="1')
         assert old != changed
         path.write_text(changed)
-    if gate in ("install", "demo"):
+    if gate in ("install", "demo", "zlib_demo"):
         path = evidence / "package-3.10/package-report.json"
         data = json.loads(path.read_text())
         if gate == "install":
             data["checks"][0]["status"] = "FAIL"
+        elif gate == "zlib_demo":
+            data["checks"][0]["zlib_demo"]["verdicts"][1] = "SUPPORTED"
         else:
             data["checks"][0]["demo"]["seconds"] = 301
         path.write_text(json.dumps(data))

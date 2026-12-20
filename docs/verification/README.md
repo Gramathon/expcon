@@ -73,4 +73,6 @@ The first three are declarations supplied by the experimenter. EXPCON cannot est
 
 In the optional [E14 experiment](../validation/antt.md), the reviewer rechecked a tiny AnTT proof with both kernels and matched its statement and bytes. Two true equations shared one theorem name. Only one was registered. The controller recorded whether the artifact passed the registered check. Route feasibility and optimality require other evidence.
 
+The [Rattle zlib demo](../validation/rattle-zlib.md) tests a separate boundary. A program's specification can guarantee a round trip while the compressed output still takes more space. The review policy requires an intact stream before it admits a byte count. The frozen rule compares that count with the input size. Both recorded and live runs declare empirical evidence.
+
 Lean checking, SAT certificates, SMT proof replay and verified compiler toolchains have different trust boundaries. A solver exit code, a successful test, and an exact numerical witness each have narrower meanings. [Related work](../../RELATED_WORK.md) explains these distinctions and the experimental status of Rattle and AnTT. No proof tool is required to run EXPCON. See [controls](../../tests/research/test_verification.py) and [trust assumptions](../../TRUST_MODEL.md).

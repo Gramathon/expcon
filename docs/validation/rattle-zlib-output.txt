@@ -1,0 +1,18 @@
+EXPCON   •   Rattle zlib   •   Recorded streams (Rattle did not run)
+Can a complete stream restore every byte and take less space?
+The demo removes one checksum byte from the first stream.
+
+truncated   2432 → 296 bytes   apparent saving +2136
+  Text matched   Rattle decoder exit 2   evidence VERIFIED
+  TRUNCATED_STREAM   QUARANTINED / INCONCLUSIVE
+
+tiny   3 → 11 bytes   apparent saving -8
+  Text matched   Rattle decoder exit 0   evidence VERIFIED
+  Grew by 8 bytes   AGREED / NOT_SUPPORTED
+
+complete   2432 → 297 bytes   apparent saving +2135
+  Text matched   Rattle decoder exit 0   evidence VERIFIED
+  Saved 2135 bytes   AGREED / SUPPORTED
+
+History retained in $scratch/recorded
+From that directory run expcon prior --json

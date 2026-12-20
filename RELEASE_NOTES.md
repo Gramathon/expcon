@@ -18,6 +18,8 @@ Run `expcon demo --workspace NEW_PATH` in a fresh installed virtual environment.
 - [Validation](VALIDATION_REPORT.md) includes a public four-policy comparison, negative controls, separately replayable transcripts, package and installation gates and a runtime amendment.
 - The [sample CPU workload](src/expcon/resources/examples/cpu/model.py) and release checks enforce their acceptance conditions under Python optimization. The source export omits historical diagnostic workspaces. Use a full Git clone for the compatibility tests.
 
+Run `expcon demo rattle-zlib --workspace NEW_PATH` to [check three compression claims](docs/validation/rattle-zlib.md) using recorded streams. The installed wheel exercises the complete review process without a native toolchain. Supply `--rattle-bin` to use the exact local Rattle build. The release gate checks recorded mode and independent reproduction.
+
 The optional [AnTT experiment](docs/validation/antt.md) in the research checkout rejected a different true statement with the same theorem name. It adds no Rust dependency to the controller and provides no general formal-proof admission mode.
 
 ## Compatibility and limits

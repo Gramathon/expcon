@@ -63,6 +63,8 @@ In [E14](docs/validation/antt.md), two AnTT kernels accepted both 7 + 8 = 15 and
 
 Verification changed admission without changing what the proposer attempted. Recovery and duplicate suppression were attainable with simple logging. A promising use case is therefore a consequential decision that can be independently recomputed. For a cheap exploratory loop the measured overhead may dominate. Storage, review effort, false-positive costs and time to a verified answer should inform adoption.
 
+[E16](docs/validation/rattle-zlib.md) separated a codec specification from a storage claim. Rattle's zlib compressor has a bound relative to a stored stream. The study required a saving over raw input. The three-byte message round-tripped but took eleven bytes. A damaged log yielded all its text before the checksum was complete. The reviewer withheld support in both cases for [different reasons](docs/validation/rattle-zlib-results.json).
+
 ## 5. Threats to validity and reproduction
 
 The proposer was scripted, graphs were small and public, and mistakes were deliberately common. There was no optimization by a language model, hidden challenge set, randomized researcher population or independently operated laboratory. Two programs can share an erroneous interpretation. The code used to evaluate a controller may share implementation risks with it. The standalone [transcript replay](tools/validation/routes/replay.py) and [demo reproduction](tools/validation/reproduce_demo.py) narrow those risks but cannot authenticate the original host or timings. No generalization to live hardware or operational competition outcomes is justified.

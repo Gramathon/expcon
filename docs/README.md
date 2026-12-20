@@ -3,7 +3,7 @@
 | Goal | Start here |
 |---|---|
 | Understand the project | [Overview](../README.md), [architecture diagram](architecture/README.md), [technical report](../EXPCON_TECHNICAL_REPORT.md) |
-| Run a first study | [Installation](INSTALLATION.md), [five-minute demo and replay](validation/README.md), [invocation](invocation-contract.md) |
+| Run a first study | [Installation](INSTALLATION.md), [route demo and replay](validation/README.md), [Rattle zlib demo](validation/rattle-zlib.md), [invocation](invocation-contract.md) |
 | Connect an agent | [MCP and clients](agent-integrations/README.md), [Pi package](../integrations/pi-expcon/README.md), [operating skill](../src/expcon/resources/skills/experiment-contract/SKILL.md) |
 | Stop or budget work | [Local time limit, manual stop and backend boundaries](compute-backends/README.md) |
 | Design a comparison | [Research methodology](research-methodology/README.md), [independent checkers](verification/README.md), [campaigns, recovery and archival](campaigns/README.md) |

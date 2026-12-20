@@ -59,3 +59,9 @@ The [CPU study](tools/validation/run_study.py) fits a model and checks held-out 
 Keep both studies. Add [E15](docs/validation/scientific-integrity.md) outside the controller. Use dynamic programming for the proposal, two pinned computations of the constraints and independent multiset enumeration for CI. Preserve the distinction between an invalid quantity, a valid negative result and damaged evidence. Require all decisions and scores to agree, reject altered dispositions in both directions and repeat the check on the distribution selected for publication.
 
 A versioned synthetic fixture makes the measurements comparable across releases. The confirmation tariff is public. This is a regression control for the declared boundary. External specifications, reviewer independence and CI infrastructure still need human review.
+
+## 29 · Separate codec guarantees from storage claims · SUPPORTED_ENHANCEMENT
+
+The [Rattle compressor contract](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/examples/zlib/zip/src/lib.rt) bounds size relative to a stored zlib stream. An experiment asking whether a message shrinks has a different baseline. A later processing step can also damage an otherwise correct output.
+
+[E16](docs/validation/rattle-zlib-protocol.md) uses ordinary schema 2 contracts, trusted originals and one separate Python reviewer. Freeze the tool identities, inputs, interventions and size rule. Test a truncated checksum, a short message and a complete log. Require [independent replay](tools/validation/reproduce_zlib.py) of the installed example. The wheel carries data only from the codec. Rebuilding or running the native toolchain stays optional. An experiment-specific example needs no new evidence class, backend or general theorem-admission API.

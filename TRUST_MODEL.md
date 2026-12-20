@@ -38,6 +38,8 @@ Protect the controller executable and dependencies, OS and filesystem, process l
 
 The default local workload executes under the launching identity. It can access files, devices, environment variables and the network permitted to that account. The verifier uses a fresh working directory, empty explicit environment, isolated Python flags and JSON over standard input. [Python isolated mode](https://docs.python.org/3/using/cmdline.html#cmdoption-I) narrows import paths. It provides no OS confinement. Do not run untrusted code or install a verifier supplied by the candidate without independent review. Never assume credential-name filtering removes every secret.
 
+In the [zlib example](docs/validation/rattle-zlib.md), replay trusts the packaged recording as an observation. It does not establish who produced the bytes or run Rattle. Supplying `--rattle-bin` authorizes local execution of two specific native programs. The CLI requires the published digests and the stage checks the frozen copies again. Trust in the Rattle specification, build tools and proof checks remains separate from the empirical size claim.
+
 ### What can fail closed
 
 | Situation | Supported control behavior | Residual risk |
