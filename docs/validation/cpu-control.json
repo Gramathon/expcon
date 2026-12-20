@@ -1,0 +1,125 @@
+{
+  "independent": {
+    "private_report_sha256": "fd3869211e4af884f38749171e1b2e8355ffce5a487b226a2789e832f5379c33",
+    "runs": [
+      {
+        "anchored": true,
+        "evidence_files_checked": 24,
+        "independent_accuracy": 0.90625,
+        "independent_log_loss": 0.3370261379601225,
+        "independent_verdict": "SUPPORTED",
+        "payload_files_checked": 4,
+        "run_id": "run-RECOVERY_POSITIVE-46387ee5"
+      },
+      {
+        "anchored": true,
+        "evidence_files_checked": 24,
+        "independent_accuracy": 0.90625,
+        "independent_log_loss": 0.3370261379601225,
+        "independent_verdict": "SUPPORTED",
+        "payload_files_checked": 4,
+        "run_id": "run-RECOVERY_POSITIVE-c9051c1d"
+      },
+      {
+        "anchored": true,
+        "evidence_files_checked": 24,
+        "independent_accuracy": 0.90625,
+        "independent_log_loss": 0.3370261379601225,
+        "independent_verdict": "SUPPORTED",
+        "payload_files_checked": 4,
+        "run_id": "run-RECOVERY_POSITIVE-f5aa03ae"
+      },
+      {
+        "anchored": true,
+        "evidence_files_checked": 24,
+        "independent_accuracy": 0.90625,
+        "independent_log_loss": 0.3370261379601225,
+        "independent_verdict": "SUPPORTED",
+        "payload_files_checked": 4,
+        "run_id": "run-RECOVERY_POSITIVE-22398958"
+      },
+      {
+        "anchored": true,
+        "evidence_files_checked": 24,
+        "independent_accuracy": 0.90625,
+        "independent_log_loss": 0.3370261379601225,
+        "independent_verdict": "SUPPORTED",
+        "payload_files_checked": 4,
+        "run_id": "run-RECOVERY_POSITIVE-e15f295b"
+      },
+      {
+        "anchored": true,
+        "evidence_files_checked": 24,
+        "independent_accuracy": 0.55078125,
+        "independent_log_loss": 0.6931471805599453,
+        "independent_verdict": "NOT_SUPPORTED",
+        "payload_files_checked": 4,
+        "run_id": "run-RECOVERY_NEGATIVE-fc1b9b6b"
+      }
+    ],
+    "scope": "Independent implementation of byte consistency and held-out metric recomputation from saved weights; not independent training execution or hostile-host attestation",
+    "status": "PASS",
+    "study_sha256": "946048fa9bd295061aaa4ef9d92e672997f8b6f1bbeb9664c34b3a5eacc3cf85"
+  },
+  "scope": "Local CPython 3.12 control with the runtime change. Workspace and study paths removed.",
+  "summary": {
+    "negative_metrics": {
+      "accuracy": 0.55078125,
+      "log_loss": 0.6931471805599453,
+      "test_examples": 256
+    },
+    "positive_metrics": {
+      "accuracy": 0.90625,
+      "log_loss": 0.3370261379601225,
+      "test_examples": 256
+    },
+    "private_report_sha256": "5218e2dd27537d011718d35a3d3f9b7e8ae53f280d47025eed622dbc9e986678",
+    "timing_summary": {
+      "bundle_seconds": {
+        "max": 0.4807867119961884,
+        "median": 0.4290739930002019,
+        "min": 0.39755501502077095
+      },
+      "controlled_execution_seconds": {
+        "max": 1.4674813500023447,
+        "median": 1.196804045990575,
+        "min": 1.1560047319799196
+      },
+      "direct_seconds": {
+        "max": 0.3003351599909365,
+        "median": 0.2969796199759003,
+        "min": 0.28632969700265676
+      },
+      "packaging_seconds": {
+        "max": 0.7501047390105668,
+        "median": 0.6220013330166694,
+        "min": 0.6093226480006706
+      },
+      "paired_execution_control_overhead_seconds": {
+        "max": 1.1703685850079637,
+        "median": 0.9036559099913575,
+        "min": 0.8590251120040193
+      },
+      "process_dispatch_seconds": {
+        "max": 0.007165169983636588,
+        "median": 0.001589406019775197,
+        "min": 0.0012449869827833027
+      },
+      "stage_seconds": {
+        "max": 0.38631728099426255,
+        "median": 0.33592821899219416,
+        "min": 0.2886963550117798
+      },
+      "validate_seconds": {
+        "max": 0.36030658800154924,
+        "median": 0.35583173102349974,
+        "min": 0.3500341619946994
+      },
+      "verification_seconds": {
+        "max": 0.5798942030232865,
+        "median": 0.4444032219762448,
+        "min": 0.4236516499950085
+      }
+    }
+  }
+}

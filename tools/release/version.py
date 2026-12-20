@@ -28,13 +28,21 @@ def versions(root=ROOT):
 
 def check(root=ROOT, tag=None, sync=False):
     python, semver = versions(root)
-    for relative in ["package.json", "integrations/pi-expcon/package.json"]:
+    for relative in [
+        "package.json",
+        "integrations/pi-expcon/package.json",
+        "integrations/pi-expcon/package-lock.json",
+    ]:
         path = root / relative
         manifest = json.loads(path.read_text())
+        nodes = [manifest]
+        if relative.endswith("-lock.json"):
+            nodes.append(manifest["packages"][""])
         if sync:
-            manifest["version"] = semver
+            for node in nodes:
+                node["version"] = semver
             path.write_text(json.dumps(manifest, indent=2) + "\n")
-        elif manifest["version"] != semver:
+        elif any(node["version"] != semver for node in nodes):
             raise ValueError(f"Version mismatch: {relative}")
     if tag is not None and tag != "v" + semver:
         raise ValueError("Tag must match the package version: v" + semver)

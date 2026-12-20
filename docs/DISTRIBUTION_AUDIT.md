@@ -1,5 +1,7 @@
 # Distribution audit — 2026-11-17
 
+> **Historical snapshot.** These statements describe the earlier work at its original date. [v0.2.0 was published on 18 November 2026](https://github.com/Gramathon/expcon/releases/tag/v0.2.0). For the current candidate see [readiness](../RELEASE_READINESS.md) and the [validation report](../VALIDATION_REPORT.md).
+
 Baseline: main 94134bc, following MCP PR #4. The repository has no release tags
 or GitHub Releases at audit time. Package version was 0.1.0; propose 0.2.0 for
 the first release containing both the Python and Pi distributions.

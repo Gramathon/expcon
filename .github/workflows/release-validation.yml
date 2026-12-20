@@ -26,16 +26,19 @@ jobs:
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
         with:
           version: "0.12.5"
-      - name: Build wheel from source distribution
+      - name: Compare two normalized source builds and their wheels
         run: |
-          uv build --sdist --out-dir "$RUNNER_TEMP/dist"
-          uv build "$RUNNER_TEMP"/dist/*.tar.gz --wheel --out-dir "$RUNNER_TEMP/dist"
-          python -B tools/check_distribution.py "$RUNNER_TEMP/dist"
+          python -B tools/release/build.py "$RUNNER_TEMP/dist"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: python-dist
           path: ${{ runner.temp }}/dist/*
           if-no-files-found: error
+  scientific-rehearsal:
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/')
+    needs: build
+    uses: ./.github/workflows/scientific-release.yml
+
   package:
     needs: build
     name: Package Python ${{ matrix.python }}
@@ -62,7 +65,7 @@ jobs:
           path: ${{ runner.temp }}/dist
       - name: Runtime-only installation away from the checkout
         run: |
-          python -B tools/validation/check_installation.py --wheel "$RUNNER_TEMP"/dist/*.whl --interpreter "${{ matrix.python }}=$(command -v python)" --report "$RUNNER_TEMP/package-report.json"
+          python -B tools/validation/check_installation.py --wheel "$RUNNER_TEMP"/dist/*.whl --sdist "$RUNNER_TEMP"/dist/*.tar.gz --interpreter "${{ matrix.python }}=$(command -v python)" --report "$RUNNER_TEMP/package-report.json"
       - name: Upload validated package and installation diagnostics
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -100,15 +103,15 @@ jobs:
       - name: Locked TypeScript checks, unit tests and package build
         working-directory: integrations/pi-expcon
         run: |
-          npm ci --ignore-scripts
+          npm ci --ignore-scripts --no-fund --no-audit
           npm run typecheck
           npm test
-          mkdir -p "$RUNNER_TEMP/pi-artifacts"
-          npm pack --pack-destination "$RUNNER_TEMP/pi-artifacts"
-      - name: Verify Pi distribution and version agreement
+      - name: Compare two Pi packages and check version agreement
         run: |
           python -B tools/release/version.py
-          python -B tools/release/check_pi.py "$RUNNER_TEMP"/pi-artifacts/*.tgz
+          python -B tools/release/build_pi.py "$RUNNER_TEMP/pi-artifacts"
+          echo "EXPCON_TEST_WHEEL=$(echo "$RUNNER_TEMP"/python-package/*.whl)" >> "$GITHUB_ENV"
+          echo "EXPCON_TEST_PI_PACKAGE=$(echo "$RUNNER_TEMP"/pi-artifacts/*.tgz)" >> "$GITHUB_ENV"
       - name: Install the built wheel outside the checkout
         run: |
           uv venv --python 3.12 "$RUNNER_TEMP/controller"

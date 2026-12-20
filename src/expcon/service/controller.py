@@ -232,11 +232,24 @@ class ExperimentService:
         kernel: str | None = None,
         inputs: dict | None = None,
     ) -> dict:
+        inspected = self.inspect(experiment)
         self.validate(experiment)
         safe_identifier(idempotency_key)
         path = self.experiment(experiment)
+        if not inspected["frozen"]:
+            raise ValueError("FROZEN_EXPERIMENT_REQUIRED")
+        if backend not in inspected["contract"]["execution"]["allowed_backends"]:
+            raise ValueError("BACKEND_NOT_ALLOWED")
+        if backend != "local" and "max_runtime_seconds" in inspected["contract"]["execution"]:
+            raise ValueError("RUNTIME_LIMIT_REQUIRES_LOCAL")
+        if diff_experiment(path)["divergence_detected"]:
+            raise ValueError("FROZEN_EXPERIMENT_DIVERGED")
+        bundle_id = inspected["identity"]["identity"]["bundle_id"]
+        if BundleVerifier(path / "bundle", expected_bundle_id=bundle_id).verify()["status"] != "PASS":
+            raise ValueError("VERIFIED_BUNDLE_REQUIRED")
         request = {
             "experiment": str(path.relative_to(self.root)),
+            "bundle_id": bundle_id,
             "backend": backend,
             "kernel": kernel,
             "inputs": {
@@ -276,6 +289,10 @@ class ExperimentService:
             atomic_json(directory / f"{key}.pid.json", {"worker_pid": process.pid})
             return payload
 
+    def stop(self, run_id: str) -> dict:
+        from expcon.runner.runtime import request_stop
+        return request_stop(self.root, run_id)
+
     def status(self, run_id: str) -> dict:
         try:
             self.lifecycle.load_run(run_id)
@@ -295,19 +312,13 @@ class ExperimentService:
                             "status": "BLOCKED",
                             "reason": "SUBMISSION_OUTCOME_UNKNOWN",
                         }
+                if (self.lifecycle.run_dir(run_id) / "stop-request.json").is_file():
+                    record["stop_requested"] = True
                 return record
         raise ValueError("RUN_NOT_FOUND")
 
     def fetch(self, run_id: str) -> dict:
-        with file_lock(self.lifecycle.run_dir(run_id) / ".fetch.lock"):
-            run = self.lifecycle.load_run(run_id)
-            if run.metadata.get("evidence_path"):
-                return {
-                    "status": "FETCHED",
-                    "evidence_path": run.metadata["evidence_path"],
-                    "run_id": run_id,
-                }
-            return operations.fetch(self.root, run_id, None, True)
+        return operations.fetch(self.root, run_id, None, True)
 
     def verify(self, run_id: str) -> dict:
         return operations.verify(self.root, run_id, None, True)
@@ -316,20 +327,10 @@ class ExperimentService:
         return operations.adjudicate(self.root, run_id, True)
 
     def result(self, run_id: str) -> dict:
+        from expcon.evidence.selection import selected_result
+
         run = self.lifecycle.load_run(run_id)
-        result = run.to_dict()
-        for name in ("adjudication_path", "verification_path"):
-            reference = run.metadata.get(name)
-            result[name.removesuffix("_path")] = (
-                json.loads(self.path(reference).read_text()) if reference else None
-            )
-        result["adjudication_current"] = bool(
-            result.get("adjudication") and run.state.value == "ADJUDICATED"
-        )
-        if not result["adjudication_current"] and result.get("adjudication"):
-            result["historical_adjudication"] = result.pop("adjudication")
-            result["adjudication"] = None
-        return result
+        return {**run.to_dict(), **selected_result(self.root, run)}
 
     def artifacts(self, run_id: str, offset: int = 0, limit: int = 50) -> dict:
         registry = ArtifactRegistry(self.lifecycle.run_dir(run_id))
@@ -341,7 +342,9 @@ class ExperimentService:
         if offset < 0 or not 1 <= limit <= 65536:
             raise ValueError("INVALID_RANGE")
         artifacts = ArtifactRegistry(self.lifecycle.run_dir(run_id)).list()
-        artifact = next(a for a in artifacts if a.artifact_id == artifact_id)
+        artifact = next((a for a in artifacts if a.artifact_id == artifact_id), None)
+        if artifact is None:
+            raise ValueError("ARTIFACT_NOT_FOUND")
         path = Path(artifact.path)
         path.resolve().relative_to(self.lifecycle.run_dir(run_id).resolve())
         if file_sha256(path) != artifact.hash:
@@ -372,6 +375,45 @@ class ExperimentService:
             "proposals": page(history["proposals"], offset, limit),
             "decisions": page(history["decisions"], offset, limit),
         }
+
+    def prior(self, experiment: str | None = None, family: str | None = None,
+              offset: int = 0, limit: int = 20) -> dict:
+        """Match exact designs, declared fingerprints or a named family. No semantic inference."""
+        from expcon.contract.canonical import compute_scientific_design_hash_v2
+        from expcon.campaign import _outcome
+
+        target: dict = {}
+        if experiment:
+            target = self.inspect(experiment)["contract"]
+            self.validate(experiment)
+        design = compute_scientific_design_hash_v2(target) if target else None
+        hypothesis = target.get("hypothesis", {})
+        candidates = []
+        for run in self.lifecycle.list_runs():
+            registered = run.metadata.get("campaign", {}).get("family")
+            if family is not None and registered != family:
+                continue
+            data = run.metadata.get("frozen_contract")
+            if not data:
+                continue
+            previous = data["hypothesis"]
+            fingerprint = previous.get("scientific_fingerprint")
+            current = compute_scientific_design_hash_v2(data)
+            if design == current:
+                relation = "SAME_DESIGN"
+            elif fingerprint and fingerprint == hypothesis.get("scientific_fingerprint"):
+                relation = "DECLARED_RELATED"
+            elif previous["statement"] == hypothesis.get("statement"):
+                relation = "SAME_STATEMENT"
+            elif not target:
+                relation = "FAMILY" if family else "HISTORY"
+            else:
+                continue
+            candidates.append((run, {"family": registered, "relation": relation,
+                                    "design_hash": current, "hypothesis": previous["statement"]}))
+        result = page(sorted(candidates, key=lambda pair: pair[0].created_at, reverse=True), offset, limit)
+        result["items"] = [{**item, **_outcome(self.root, run)} for run, item in result["items"]]
+        return result
 
     def record(self, kind: str, entry: dict) -> dict:
         if kind not in {"proposals", "decisions"}:

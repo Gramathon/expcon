@@ -31,6 +31,7 @@ from expcon.contract.canonical import (
 from expcon.hashing.canonical import canonical_bytes
 from expcon.hashing.digest import sha256_bytes, file_sha256
 from expcon.bundle.source import (
+    SourceClosure,
     canonical_source_manifest,
     legacy_source_manifest,
     repository_root,
@@ -168,6 +169,16 @@ def _dataset_hashes(experiment_dir: Path, contract: ExperimentContract) -> dict[
     result: dict[str, str] = {}
     for dataset in contract.get("data", "datasets", default=[]):
         if isinstance(dataset, dict) and "path" in dataset:
+            if contract.schema_version == 2:
+                path = contained_path(experiment_dir, dataset["path"])
+                if not path.is_file() or path.is_symlink():
+                    raise BundleError("DECLARED_DATASET_UNAVAILABLE")
+                actual = file_sha256(path)
+                if dataset.get("sha256", actual) != actual:
+                    raise BundleError("DATASET_DIGEST_MISMATCH")
+                result[dataset["path"]] = actual
+                continue
+            # Historical v1 identities include a sentinel for a missing path.
             path = experiment_dir / str(dataset["path"])
             result[str(dataset["path"])] = (
                 file_sha256(path) if path.exists()
@@ -194,7 +205,11 @@ def _config_hash(experiment_dir: Path, contract: ExperimentContract) -> str:
             configs = [str(path.relative_to(experiment_dir)) for path in configs_dir.iterdir() if path.is_file()]
     entries = []
     for config in configs:
-        path = experiment_dir / str(config)
+        path = (
+            contained_path(experiment_dir, config)
+            if contract.schema_version == 2
+            else experiment_dir / str(config)
+        )
         if path.exists():
             entries.append({"path": str(config), "sha256": file_sha256(path)})
     return sha256_bytes(canonical_bytes(sorted(entries, key=lambda entry: entry["path"])))
@@ -205,6 +220,37 @@ def _config_entries(experiment_dir: Path, contract: ExperimentContract) -> dict[
     if not declared and (experiment_dir / "configs").exists():
         declared = [str(p.relative_to(experiment_dir)) for p in sorted((experiment_dir / "configs").rglob("*")) if p.is_file()]
     return {relative: file_sha256(contained_path(experiment_dir, relative)) for relative in sorted(declared)}
+
+
+def v3_payload_files(
+    experiment_dir: Path,
+    contract: ExperimentContract,
+    closure: SourceClosure,
+    dataset_hashes: dict[str, str] | None = None,
+) -> dict[str, str]:
+    """Use the actual v3 inventory for both exposure checks and bundle identity."""
+    payload = {}
+    for entry in resolve_entrypoints(experiment_dir, contract):
+        payload[entry.bundle_relative_path.as_posix()] = entry.sha256
+        if entry.source_path.suffix == ".ipynb":
+            metadata = entry.source_path.parent / "kernel-metadata.json"
+            payload[(entry.bundle_relative_path.parent / metadata.name).as_posix()] = file_sha256(metadata)
+    for source_entry in closure.entries:
+        payload[source_entry.bundle_relative_path.as_posix()] = source_entry.sha256
+    for relative, digest in _config_entries(experiment_dir, contract).items():
+        payload[(Path("configs") / relative).as_posix()] = digest
+    if contract.get("execution", "kaggle") is not None:
+        for relative, source in kaggle_runtime_files().items():
+            payload[relative] = file_sha256(source)
+    if contract.get("environment", "dependency_lock") is not None:
+        payload["dependency.lock"] = file_sha256(_declared_dependency_path(experiment_dir, contract))
+    if contract.schema_version == 2:
+        from expcon.verification.policy import check_exposure
+
+        if dataset_hashes is None:
+            dataset_hashes = _dataset_hashes(experiment_dir, contract)
+        check_exposure(contract.data, [*payload.values(), *dataset_hashes.values()])
+    return payload
 
 
 def compute_bundle_identity(
@@ -269,22 +315,7 @@ def compute_bundle_identity(
         "config_hash": config_hash,
     }
     if algorithm == BUNDLE_IDENTITY_ALGORITHM_V3:
-        payload = {}
-        for entry in resolve_entrypoints(experiment_dir, contract):
-            payload[entry.bundle_relative_path.as_posix()] = entry.sha256
-            if entry.source_path.suffix == ".ipynb":
-                metadata = entry.source_path.parent / "kernel-metadata.json"
-                payload[(entry.bundle_relative_path.parent / metadata.name).as_posix()] = file_sha256(metadata)
-        for source_entry in closure.entries:
-            payload[source_entry.bundle_relative_path.as_posix()] = source_entry.sha256
-        for relative, digest in _config_entries(experiment_dir, contract).items():
-            payload[(Path("configs") / relative).as_posix()] = digest
-        if contract.get("execution", "kaggle") is not None:
-            for relative, source in kaggle_runtime_files().items():
-                payload[relative] = file_sha256(source)
-        content["payload_files"] = payload
-        if contract.get("environment", "dependency_lock") is not None:
-            payload["dependency.lock"] = file_sha256(_declared_dependency_path(experiment_dir, contract))
+        content["payload_files"] = v3_payload_files(experiment_dir, contract, closure, dataset_hashes)
     return BundleIdentity(
         algorithm=algorithm,
         bundle_id=sha256_bytes(canonical_bytes({"algorithm": algorithm, "content": content})),

@@ -1,0 +1,153 @@
+{
+  "artifacts": {
+    "expcon-0.3.0rc1-py3-none-any.whl": "70287f0fba70d6d73b8ef83ba6478eec21b26248f06edb3955c106940a112ea4",
+    "expcon-0.3.0rc1.tar.gz": "264251de7615e116ba56aafc6e35881c48692a706d82ea008ce9284486a22249",
+    "pi-expcon-0.3.0-rc.1.tgz": "599af7ac105b24049960f78bb76a2695a9dab7b4cd8a2e8dba7201149092dab8"
+  },
+  "builders": {
+    "node": "v22.23.5",
+    "npm": "10.9.9",
+    "python": "3.12.13",
+    "source_date_epoch": 1767225600,
+    "uv": "0.12.5"
+  },
+  "commit": "ebc3c15aca12416d290b58d391d0fafbc4649187",
+  "repeat_builds": {
+    "pi": 2,
+    "pi_report_sha256": "d36cae0f8dfecf5fb4fc884c3c50661741efc9cfbca029aa6530fe91956329a7",
+    "python": 2,
+    "python_report_sha256": "a30ffbedb92ff8a224e4784efcf841f4978fd1c065664dde0c65df3090e4af91"
+  },
+  "reports": {
+    "cpu-3.10": {
+      "anchored_runs": 6,
+      "not_supported": 1,
+      "report_sha256": "834c3e7505e02b18b9027d4ac3c85abf5943a5b83cb7251c315ae4ffe5c61f21",
+      "runtime": "3.10.12",
+      "status": "PASS",
+      "study_sha256": "5c63eff0d150d6dcdc95b899988b02c0d5245b4f47c47c4c636525bd18773169",
+      "supported": 5
+    },
+    "cpu-3.11": {
+      "anchored_runs": 6,
+      "not_supported": 1,
+      "report_sha256": "64e5ad3d61c5a63ed8927424b6fa5ae05082e66ccf254e8473a158f6daa97dfa",
+      "runtime": "3.11.16",
+      "status": "PASS",
+      "study_sha256": "4ead74b1902c33a9a702212a60037db9d88f50a6d5ba38a2ad3ca80a665097e9",
+      "supported": 5
+    },
+    "cpu-3.12": {
+      "anchored_runs": 6,
+      "not_supported": 1,
+      "report_sha256": "844946a1fa6a63bfd3ccaa51ff9552708aeb7e5d488658ff23475b2722451c6c",
+      "runtime": "3.12.13",
+      "status": "PASS",
+      "study_sha256": "0a9fa7def1d132a880d60ad5e95fbcbb30041e0b6a0cb581a404ff241293bd0e",
+      "supported": 5
+    },
+    "package-3.10": {
+      "core_and_mcp": true,
+      "demo_replay": "PASS",
+      "demo_seconds": 4.500930779991904,
+      "report_sha256": "da84b1526c773d4f9c48e68572754eac5affa9dd16517826ca1c7e2165bd895c",
+      "runtime": "3.10.12",
+      "runtime_controls": {
+        "manual": "CANCELLED",
+        "timeout": "TIMED_OUT"
+      },
+      "sdist_installed": true,
+      "skill_version": "0.3.0rc1",
+      "status": "PASS",
+      "tool_schema": "expcon-tools-v2"
+    },
+    "package-3.11": {
+      "core_and_mcp": true,
+      "demo_replay": "PASS",
+      "demo_seconds": 3.852658762014471,
+      "report_sha256": "f0779f46881765d567943157c45f0b4a9f678dedab9dc0e815e95a3526777a7c",
+      "runtime": "3.11.16",
+      "runtime_controls": {
+        "manual": "CANCELLED",
+        "timeout": "TIMED_OUT"
+      },
+      "sdist_installed": true,
+      "skill_version": "0.3.0rc1",
+      "status": "PASS",
+      "tool_schema": "expcon-tools-v2"
+    },
+    "package-3.12": {
+      "core_and_mcp": true,
+      "demo_replay": "PASS",
+      "demo_seconds": 3.63169139099773,
+      "report_sha256": "78b99b94e3d0dd4c8855bfbdec1e24c64d387ba70c16b4681fd26867b593f77c",
+      "runtime": "3.12.13",
+      "runtime_controls": {
+        "manual": "CANCELLED",
+        "timeout": "TIMED_OUT"
+      },
+      "sdist_installed": true,
+      "skill_version": "0.3.0rc1",
+      "status": "PASS",
+      "tool_schema": "expcon-tools-v2"
+    },
+    "pi": {
+      "host": "Pi 1.5.2",
+      "reconnect": true,
+      "report_sha256": "2fc0b3f943e5a684679f2de829dc2caccf0ac217f09848b069826adfd354d123",
+      "sol_pi": false,
+      "status": "PASS",
+      "tamper_rejected": true
+    },
+    "sol-pi": {
+      "host": "Pi 1.5.2",
+      "reconnect": true,
+      "report_sha256": "49811e2eb91e09c9ee85fc0c9f42560dce75ade3a61046cc58131fc0e8e3f9a6",
+      "sol_pi": true,
+      "status": "PASS",
+      "tamper_rejected": true
+    },
+    "tests-3.10": {
+      "coverage_percent": 76.38769758608014,
+      "coverage_sha256": "4142ab44f44388beb48b8f812f2b0fa42e4adefa8d7c48ef66fc702eef9da9c9",
+      "junit_sha256": "24544754769f067cab38fa3eaac51bec7541ab7493b4ba9fb765129106e60463",
+      "passed": 425,
+      "runtime": "3.10.12",
+      "skipped": 2
+    },
+    "tests-3.11": {
+      "coverage_percent": 76.38769758608014,
+      "coverage_sha256": "a2a817325d397f12e57e52d71949cadf41f65660a16b34bd94d3c0d0fe3e3598",
+      "junit_sha256": "523108024262d60c1fa6212931ca9f507316c8d2e8d394a445b8289c373a8219",
+      "passed": 425,
+      "runtime": "3.11.16",
+      "skipped": 2
+    },
+    "tests-3.12": {
+      "coverage_percent": 76.38769758608014,
+      "coverage_sha256": "91028bd1595b5b76ef539ef544ab96d640151dc129d067d1b92b74475f1e4e61",
+      "junit_sha256": "0c21c95178adbcee32db1144ce4c389db24c2526ada5e59c406690cdac955828",
+      "passed": 425,
+      "runtime": "3.12.13",
+      "skipped": 2
+    },
+    "transcript_replay": {
+      "mode": "confirmation",
+      "not_supported": 0,
+      "replay": "PASS",
+      "scope": "public transcripts and scoring",
+      "seeds": 12,
+      "supported": 12
+    }
+  },
+  "run_id": null,
+  "status": "PASS",
+  "tag": "v0.3.0-rc.1",
+  "versions": {
+    "pi": "0.3.0-rc.1",
+    "prerelease": true,
+    "python": "0.3.0rc1",
+    "tag": "v0.3.0-rc.1"
+  },
+  "workflow": "local-unpublished-validation"
+}

@@ -3,3 +3,8 @@ docs/recovery/*.xml -whitespace
 docs/recovery/release/*.xml -whitespace
 docs/recovery/release/*.log -whitespace
 docs/recovery/evidence/initial-worktree.patch -whitespace
+
+# Keep the original historical workspaces and local diagnostics in Git only.
+/.expcon export-ignore
+/examples export-ignore
+/docs/recovery export-ignore

@@ -1,0 +1,392 @@
+{
+  "arms": {
+    "A": {
+      "cpu_seconds": 0.412107697,
+      "human_interventions": 0,
+      "logical_storage_bytes": 0,
+      "recovered": false,
+      "retained": [],
+      "rows": [
+        {
+          "elapsed_seconds": 0.11441698600538075,
+          "estimate": 10,
+          "id": "route0",
+          "path": [
+            0,
+            1,
+            5
+          ],
+          "producer_seconds": 0.049694628978613764,
+          "promoted": true
+        },
+        {
+          "elapsed_seconds": 0.28273728702333756,
+          "estimate": 10,
+          "id": "route1",
+          "path": [
+            0,
+            1,
+            5
+          ],
+          "producer_seconds": 0.06684457199298777,
+          "promoted": true
+        },
+        {
+          "elapsed_seconds": 0.3602016680233646,
+          "estimate": 0,
+          "id": "route2",
+          "path": [
+            0,
+            5
+          ],
+          "producer_seconds": 0.07343014699290507,
+          "promoted": false
+        },
+        {
+          "elapsed_seconds": 0.42844285600585863,
+          "estimate": -11,
+          "id": "route3",
+          "path": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "producer_seconds": 0.06751924700802192,
+          "promoted": false
+        },
+        {
+          "elapsed_seconds": 0.49985997600015253,
+          "estimate": 6,
+          "id": "route4",
+          "path": [
+            0,
+            4,
+            5
+          ],
+          "producer_seconds": 0.07045748899690807,
+          "promoted": true
+        }
+      ],
+      "wall_seconds": 0.5212769120116718
+    },
+    "B": {
+      "cpu_seconds": 0.3461777040000005,
+      "human_interventions": 0,
+      "logical_storage_bytes": 516,
+      "recovered": true,
+      "retained": [
+        "route0",
+        "route2",
+        "route3",
+        "route4"
+      ],
+      "rows": [
+        {
+          "elapsed_seconds": 0.1368506989965681,
+          "estimate": 10,
+          "id": "route0",
+          "path": [
+            0,
+            1,
+            5
+          ],
+          "producer_seconds": 0.053424262994667515,
+          "promoted": true
+        },
+        {
+          "duplicate_of": "route0",
+          "elapsed_seconds": 0.22343079399433918,
+          "id": "route1",
+          "path": [
+            0,
+            1,
+            5
+          ]
+        },
+        {
+          "elapsed_seconds": 0.2947826469899155,
+          "estimate": 0,
+          "id": "route2",
+          "path": [
+            0,
+            5
+          ],
+          "producer_seconds": 0.06116526399273425,
+          "promoted": false
+        },
+        {
+          "elapsed_seconds": 0.35474185398197733,
+          "estimate": -11,
+          "id": "route3",
+          "path": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "producer_seconds": 0.050335503998212516,
+          "promoted": false
+        },
+        {
+          "elapsed_seconds": 0.4150951399933547,
+          "estimate": 6,
+          "id": "route4",
+          "path": [
+            0,
+            4,
+            5
+          ],
+          "producer_seconds": 0.057546284020645544,
+          "promoted": true
+        }
+      ],
+      "wall_seconds": 0.4314247549918946
+    },
+    "C": {
+      "cpu_seconds": 6.737238658999999,
+      "human_interventions": 0,
+      "logical_storage_bytes": 1480743,
+      "recovered": true,
+      "retained": [
+        "route0",
+        "route1",
+        "route2",
+        "route3",
+        "route4"
+      ],
+      "rows": [
+        {
+          "bundle_id": "3dd9aef0deb61291f38f36bbc4a8ca770b483a44af4dd34e756d30c82f1e3b85",
+          "contract_hash": "de0a42623238aa84666beb095e9153e1817fa32a6712c32aba575ec7de47a4cb",
+          "elapsed_seconds": 3.8513644720078446,
+          "estimate": 10,
+          "evidence_id": "ev-run-route0-8045943c-2a106971a5ca4d2fb1859874e2b8e43a",
+          "id": "route0",
+          "observations": null,
+          "path": [
+            0,
+            1,
+            5
+          ],
+          "producer_seconds": 0.05608218000270426,
+          "promoted": false,
+          "review": "QUARANTINED",
+          "run_id": "run-route0-8045943c",
+          "verdict": "INCONCLUSIVE"
+        },
+        {
+          "bundle_id": "01ec0aeb9e2d5b46dbdc31ac7697ce284f2dce65c2cc6d4007b4d2d43db572d9",
+          "contract_hash": "7cd616d7b11362b42bed7677c337673ea25ea7616fa15fa33654b14ed3bfab7a",
+          "elapsed_seconds": 5.603478464006912,
+          "estimate": 10,
+          "evidence_id": "ev-run-route1-c773acec-d1e514189e8b46de80ba067d0f80f94b",
+          "id": "route1",
+          "observations": null,
+          "path": [
+            0,
+            1,
+            5
+          ],
+          "producer_seconds": 0.05476587201701477,
+          "promoted": false,
+          "review": "QUARANTINED",
+          "run_id": "run-route1-c773acec",
+          "verdict": "INCONCLUSIVE"
+        },
+        {
+          "bundle_id": "638ca97469c3cfbb4ec92712a49fd98890ac2503e99aaf3ba297a9839583fb11",
+          "contract_hash": "e72c96010e3f584a4e9c1f5c715f60c01df8131fe0879e3325ebdeed94287499",
+          "elapsed_seconds": 6.913437871990027,
+          "estimate": 0,
+          "evidence_id": "ev-run-route2-6a3d7fb9-d19f5313b54b4d4e848a6ae081c6dd55",
+          "id": "route2",
+          "observations": {
+            "optimal": 0,
+            "saving": 0
+          },
+          "path": [
+            0,
+            5
+          ],
+          "producer_seconds": 0.05108916398603469,
+          "promoted": false,
+          "review": "AGREED",
+          "run_id": "run-route2-6a3d7fb9",
+          "verdict": "NOT_SUPPORTED"
+        },
+        {
+          "bundle_id": "745598a6b6eb74fe599af2c0225ca3096fb79bb5e3c945b28e5e94c36404aa60",
+          "contract_hash": "875335611bedfb9fb51da615c41dc35a71a0c934171904b889237f44e662dead",
+          "elapsed_seconds": 8.230875612003729,
+          "estimate": -11,
+          "evidence_id": "ev-run-route3-e9c6e1da-c47ab67c5f474b1d9a4f7df4f7706f3b",
+          "id": "route3",
+          "observations": {
+            "optimal": 0,
+            "saving": -11
+          },
+          "path": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "producer_seconds": 0.06886918799136765,
+          "promoted": false,
+          "review": "AGREED",
+          "run_id": "run-route3-e9c6e1da",
+          "verdict": "NOT_SUPPORTED"
+        },
+        {
+          "bundle_id": "80641e4c1387475de0871d79aef5994b3cc3cf546b15506d26513afbeed6cc02",
+          "contract_hash": "ad6229f9e0b709616c9ecc7f27318ff9a51d483c5028b931b35986699d839c1b",
+          "elapsed_seconds": 9.54699143799371,
+          "estimate": 6,
+          "evidence_id": "ev-run-route4-44b0127f-b838532add674c4583a4e93287ae9ff5",
+          "id": "route4",
+          "observations": {
+            "optimal": 1,
+            "saving": 6
+          },
+          "path": [
+            0,
+            4,
+            5
+          ],
+          "producer_seconds": 0.057892754004569724,
+          "promoted": true,
+          "review": "AGREED",
+          "run_id": "run-route4-44b0127f",
+          "verdict": "SUPPORTED"
+        }
+      ],
+      "wall_seconds": 9.603262957010884
+    },
+    "D": {
+      "cpu_seconds": 7.241714550000001,
+      "human_interventions": 0,
+      "logical_storage_bytes": 1219119,
+      "recovered": true,
+      "retained": [
+        "route0",
+        "route2",
+        "route3",
+        "route4"
+      ],
+      "rows": [
+        {
+          "bundle_id": "3dd9aef0deb61291f38f36bbc4a8ca770b483a44af4dd34e756d30c82f1e3b85",
+          "contract_hash": "de0a42623238aa84666beb095e9153e1817fa32a6712c32aba575ec7de47a4cb",
+          "elapsed_seconds": 4.524849150009686,
+          "estimate": 10,
+          "evidence_id": "ev-run-02fefd995b804a0181a77b49224e42e5-9640057d916b4e259be24e893d58f3ca",
+          "id": "route0",
+          "observations": null,
+          "path": [
+            0,
+            1,
+            5
+          ],
+          "producer_seconds": 0.05703746998915449,
+          "promoted": false,
+          "review": "QUARANTINED",
+          "run_id": "run-02fefd995b804a0181a77b49224e42e5",
+          "verdict": "INCONCLUSIVE"
+        },
+        {
+          "duplicate_of": "route0",
+          "elapsed_seconds": 5.147687920019962,
+          "id": "route1",
+          "path": [
+            0,
+            1,
+            5
+          ]
+        },
+        {
+          "bundle_id": "638ca97469c3cfbb4ec92712a49fd98890ac2503e99aaf3ba297a9839583fb11",
+          "contract_hash": "e72c96010e3f584a4e9c1f5c715f60c01df8131fe0879e3325ebdeed94287499",
+          "elapsed_seconds": 6.651183764013695,
+          "estimate": 0,
+          "evidence_id": "ev-run-77f8648982d1413ea5a59b32f67a76e8-15cb054f63c34a3f943486116ccfce54",
+          "id": "route2",
+          "observations": {
+            "optimal": 0,
+            "saving": 0
+          },
+          "path": [
+            0,
+            5
+          ],
+          "producer_seconds": 0.05399812399991788,
+          "promoted": false,
+          "review": "AGREED",
+          "run_id": "run-77f8648982d1413ea5a59b32f67a76e8",
+          "verdict": "NOT_SUPPORTED"
+        },
+        {
+          "bundle_id": "745598a6b6eb74fe599af2c0225ca3096fb79bb5e3c945b28e5e94c36404aa60",
+          "contract_hash": "875335611bedfb9fb51da615c41dc35a71a0c934171904b889237f44e662dead",
+          "elapsed_seconds": 8.304601181007456,
+          "estimate": -11,
+          "evidence_id": "ev-run-1f7191888d3340919189a141783cec57-8634c0efe29242af8c9470bef3939b53",
+          "id": "route3",
+          "observations": {
+            "optimal": 0,
+            "saving": -11
+          },
+          "path": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "producer_seconds": 0.06415449298219755,
+          "promoted": false,
+          "review": "AGREED",
+          "run_id": "run-1f7191888d3340919189a141783cec57",
+          "verdict": "NOT_SUPPORTED"
+        },
+        {
+          "bundle_id": "80641e4c1387475de0871d79aef5994b3cc3cf546b15506d26513afbeed6cc02",
+          "contract_hash": "ad6229f9e0b709616c9ecc7f27318ff9a51d483c5028b931b35986699d839c1b",
+          "elapsed_seconds": 9.934455242997501,
+          "estimate": 6,
+          "evidence_id": "ev-run-8ef7eb259ec4424bb3779ff95bbd077e-c744e464ab1744b39fbea8fc90374d99",
+          "id": "route4",
+          "observations": {
+            "optimal": 1,
+            "saving": 6
+          },
+          "path": [
+            0,
+            4,
+            5
+          ],
+          "producer_seconds": 0.05828742100857198,
+          "promoted": true,
+          "review": "AGREED",
+          "run_id": "run-8ef7eb259ec4424bb3779ff95bbd077e",
+          "verdict": "SUPPORTED"
+        }
+      ],
+      "wall_seconds": 10.116126121021807
+    }
+  },
+  "order": [
+    "A",
+    "D",
+    "B",
+    "C"
+  ],
+  "seed": 610008
+}

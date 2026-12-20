@@ -1,5 +1,7 @@
 # Expcon MCP implementation status
 
+> **Historical snapshot.** These statements describe the earlier work at its original date. [v0.2.0 was published on 18 November 2026](https://github.com/Gramathon/expcon/releases/tag/v0.2.0). For the current candidate see [readiness](../RELEASE_READINESS.md) and the [validation report](../VALIDATION_REPORT.md).
+
 The controller exposes explicit lifecycle tools through the official MCP SDK over
 stdio and loopback Streamable HTTP. CLI and MCP share lifecycle orchestration;
 detached workers persist idempotent dispatch requests and retain run state.

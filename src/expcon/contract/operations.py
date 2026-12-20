@@ -25,7 +25,6 @@ from expcon.lifecycle.experiment_state import ExperimentLifecycle
 from expcon.hashing.manifest import compute_directory_manifest
 from expcon.util.path import find_workspace_root
 from expcon.bundle.source import (
-    SourceResolutionError,
     legacy_source_manifest,
     resolve_entrypoints,
     resolve_source_closure,
@@ -89,11 +88,18 @@ def validate_experiment(experiment_dir: Path | str) -> dict[str, Any]:
         issues.append("Stage graph contains a cycle")
     try:
         validate_invocation_spec(contract.get("execution", "invocation", default=None))
-    except InvocationError as exc:
+        for stage in stages:
+            validate_invocation_spec(stage.get("invocation"))
+        contained_path(experiment_dir, contract.get("evaluation", "metrics_file", default="metrics.json"))
+    except (InvocationError, ValueError) as exc:
         issues.append(str(exc))
+    from expcon.bundle.bundle import BundleError, v3_payload_files
+
     try:
-        resolve_source_closure(experiment_dir, contract)
-    except SourceResolutionError as exc:
+        closure = resolve_source_closure(experiment_dir, contract)
+        if contract.schema_version == 2:
+            v3_payload_files(experiment_dir, contract, closure)
+    except (BundleError, OSError, ValueError) as exc:
         issues.append(str(exc))
 
     # Check required outputs
@@ -204,6 +210,10 @@ def freeze_experiment(experiment_dir: Path | str, workspace_root: Path | str | N
     # Step 3: Load contract and compute all hashes
     contract = load_contract(experiment_dir / "EXPERIMENT.yaml")
     contract_data = contract.data
+
+    if contract.schema_version == 2:
+        from expcon.verification.policy import material
+        material(Path(workspace_root), contract_data)
 
     contract_hash = compute_contract_hash(contract_data)
     scientific_hash = compute_scientific_hash(contract_data)

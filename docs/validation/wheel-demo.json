@@ -1,0 +1,18 @@
+{
+  "dependency_cache": "empty uv directory",
+  "elapsed_seconds": {
+    "demo": 4.575976114982041,
+    "dependencies": 0.0322304779838305,
+    "environment": 0.11577202699845657,
+    "install": 0.6689799629966728,
+    "replay": 0.11807604500791058
+  },
+  "model_turns": 0,
+  "python": "3.12.13",
+  "python_already_installed": true,
+  "replay": "PASS",
+  "total_seconds": 5.51116167800501,
+  "uv": "0.12.5",
+  "uv_already_installed": true,
+  "wheel_sha256": "70287f0fba70d6d73b8ef83ba6478eec21b26248f06edb3955c106940a112ea4"
+}

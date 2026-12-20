@@ -1,0 +1,13 @@
+{
+  "caller_umask": [
+    "077",
+    "022"
+  ],
+  "files": {
+    "expcon-0.3.0rc1-py3-none-any.whl": "70287f0fba70d6d73b8ef83ba6478eec21b26248f06edb3955c106940a112ea4",
+    "expcon-0.3.0rc1.tar.gz": "264251de7615e116ba56aafc6e35881c48692a706d82ea008ce9284486a22249",
+    "pi-expcon-0.3.0-rc.1.tgz": "599af7ac105b24049960f78bb76a2695a9dab7b4cd8a2e8dba7201149092dab8"
+  },
+  "source_commit": "ebc3c15aca12416d290b58d391d0fafbc4649187",
+  "status": "PASS"
+}

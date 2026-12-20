@@ -1,0 +1,14 @@
+{
+  "domestic": {
+    "units": 20,
+    "max_weight": 24,
+    "boxes": {
+      "standard": {"size": 1, "price": 5, "weight": 1},
+      "express": {"size": 1, "price": 7, "weight": 1},
+      "small": {"size": 4, "price": 12, "weight": 4},
+      "medium": {"size": 6, "price": 9, "weight": 10},
+      "large": {"size": 9, "price": 16, "weight": 13},
+      "freight": {"size": 10, "price": 10, "weight": 19}
+    }
+  }
+}

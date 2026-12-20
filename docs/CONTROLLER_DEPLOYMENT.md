@@ -1,5 +1,7 @@
 # Controller deployment
 
+> For the complete 0.3 candidate surface see [agent integrations](agent-integrations/README.md), [runtime controls](compute-backends/README.md) and [the trust model](../TRUST_MODEL.md). The following guide describes the original lifecycle.
+
 The supported initial deployment is trusted local operation. See
 [the MCP workflow](EXPCON_MCP_ARCHITECTURE.md) for installation and transport setup.
 The service does not require a separate human approval before explicit freeze/run

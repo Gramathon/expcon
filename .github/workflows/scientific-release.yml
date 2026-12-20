@@ -1,0 +1,12 @@
+name: Scientific release gate
+on:
+  workflow_call:
+permissions:
+  contents: read
+
+jobs:
+  validate-wheel:
+    # The caller must have produced python-dist in this workflow run.
+    uses: ./.github/workflows/scientific-integrity.yml
+    with:
+      profile: release

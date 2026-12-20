@@ -1,99 +1,37 @@
-# Release process
+# Releasing a reviewed revision
 
-The proposed first release is **v0.2.0**. No tag, registry upload or public release
-is created by this packaging change. Merge the PR and let all GitHub checks pass
-before an authorised maintainer creates the tag.
+The last publication verified during the [baseline audit](../BASELINE_AUDIT.md) was v0.2.0. This guide describes the local v0.3.0-rc.1 candidate and the later authorized GitHub workflow. No registry publication is configured. A tag push can cause a **public release**. It is outside local validation.
 
-## Versions and authority
+## Reproduce the local checks
 
-`pyproject.toml` is authoritative. Run `python tools/release/version.py --sync`
-after changing it, then regenerate the uv and npm lock metadata and commit all
-changes. `python tools/release/version.py` rejects mismatched Python/root/Pi
-manifests. Installed CLI and MCP diagnostics use Python distribution metadata.
+Use a clean Linux Git clone with uv 0.12.5, Python 3.10, 3.11 and 3.12, Node 22.23.5 and npm. Allow disk space for several disposable environments and test workspaces. Dependency downloads may need network access. The command runs reviewed repository code including CPU studies. Choose a fresh output directory outside the checkout. Avoid a host with research credentials or private workloads.
 
-Stable versions use `X.Y.Z` and tags `vX.Y.Z`. Release candidates use Python
-`X.Y.ZrcN`, Pi `X.Y.Z-rc.N` and tags `vX.Y.Z-rc.N`. The gate rejects other forms.
-Before 1.0, minor versions may change public APIs; patches preserve intended
-interfaces and scientific identity semantics. Historical identities never gain
-new semantics silently. Record breaking distribution/API changes in release notes.
-
-## First release
-
-1. Review/merge the distribution PR to `main`. Inspect all Python 3.10–3.12,
-   CPU integrity, package and Pi/SoL-Pi jobs. Configure branch protection so these
-   jobs are required. Restrict creation/deletion of `v*` tags to maintainers using
-   a repository ruleset; workflow code cannot configure repository governance.
-2. Confirm `python tools/release/version.py --tag v0.2.0` succeeds from that commit.
-3. Fetch main and check out its reviewed commit, then:
-
-   ```bash
-   git tag -a v0.2.0 -m "Expcon 0.2.0"
-   git push origin v0.2.0
-   ```
-
-4. Watch **Publish release**. It verifies exact tag/version and membership in
-   main's history before invoking reusable validation workflows. All checks must
-   succeed. No publication runs from PRs or normal main pushes.
-5. The Python build runs once. The same wheel is installed on all three Python
-   versions, then used by packaged Pi and pinned SoL-Pi tests. These use scripted
-   Pi SDK calls; they send no LLM requests and use no provider credentials.
-6. The workflow seals the wheel, sdist, npm tarball, validation summary and notes
-   with SHA256SUMS. GitHub provenance is generated and verified before publication.
-   A draft release receives all assets and is only then published. RCs are marked
-   prerelease. If attestations are unavailable for the repository/account, the
-   gate fails; enable support before retrying. It never silently drops provenance.
-
-## Verification and reruns
-
-Download all assets, then run `sha256sum --check SHA256SUMS`. Verify provenance:
+The release suite needs Git history and the original v1 compatibility fixture. Historical root workspaces and legacy reports contain local diagnostic paths. They remain unchanged in the clone. [Git archive](https://git-scm.com/docs/git-archive) uses [export exclusions](../.gitattributes) for those directories. The packaged demo, CPU workload and public study traces remain in the source snapshot. Inspect any export before sharing it. Neither checkout history nor a working directory belongs in the list of six release assets.
 
 ```bash
-gh attestation verify expcon-0.2.0-py3-none-any.whl \
-  --repo Gramathon/expcon \
-  --signer-workflow Gramathon/expcon/.github/workflows/publish-release.yml
+temporary=$(mktemp -d)
+git clone https://github.com/NVlabs/SoL-Pi.git "$temporary/sol-pi"
+git -C "$temporary/sol-pi" checkout --detach 219568034fa54ed121ede80961655e33dfb9d0e3
+python3 -B tools/release/version.py --tag v0.3.0-rc.1
+bash tools/release/validate_local.sh "$temporary/validation" "$temporary/sol-pi"
+(cd "$temporary/validation/release" && sha256sum --check SHA256SUMS)
 ```
 
-No release rerun may replace published binaries. An existing release (including
-a draft) makes publication fail safely. Investigate a failed draft manually;
-release a new version if published bytes need to change. Never move an existing
-published tag. Builds may include timestamps; byte equality across independent
-rebuilds is not claimed. Future PyPI Trusted Publishing and npm publishing must
-consume these already validated artifacts without rebuilding. Neither registry
-is configured for publication here.
+Use Python 3.11 or 3.12 for the standalone version script, or install the locked `tomli` dependency on 3.10. Override interpreter selection with `PYTHON310`, `PYTHON311` and `PYTHON312` set to absolute paths. The [script](../tools/release/validate_local.sh) uses a fresh HOME and disposable environments. It retains raw local diagnostics under the output directory. Inspect them privately. The local E15 evidence is under `evidence/scientific-release-v1`. Raw environment paths, fixtures, logs and provider details do not belong in public assets.
 
-Validation jobs have read-only tokens. The provenance job alone receives OIDC
-and attestation write permission; only the final publication job receives
-contents write. That job checks out no source and executes no downloaded scripts.
-All actions are pinned. Tag jobs are serialized per tag. Protect main and the
-workflow files through normal review and repository rules.
+## What the release checks
 
-## Local validation
+1. [Version agreement](../tools/release/version.py) uses Python metadata as the source of truth. Python `X.Y.ZrcN` maps to Pi `X.Y.Z-rc.N` and proposed tag `vX.Y.Z-rc.N`. For a future version, review `--sync`, update uv and npm locks, citation, installed skill metadata, compatibility expectations and guides. Test the new commit independently. No in-place promotion of RC bytes to a different version.
+2. [Python build](../tools/release/build.py) archives committed package inputs twice into distinct fresh directories. The builder uses setuptools 84.2.1 and [SOURCE_DATE_EPOCH](https://reproducible-builds.org/docs/source-date-epoch/) 1767225600. It normalizes source member order, times, owners and modes and builds each wheel from its normalized source. Build subprocesses use a 022 file creation mask and Pi files are staged with mode 0644. This leaves private research and evidence permissions unchanged. [Pi build](../tools/release/build_pi.py) packs a strict committed file list twice. Both compare SHA-256 values and record tool versions and source revision. Repeated local builds establish a narrower claim than cross-host reproducibility.
+3. [CI](../.github/workflows/ci.yml) installs the locked dependencies, lints, checks selected formatting and types, collects test and coverage reports and replays the public study. New E12 executions use development seeds only. [Research integrity](../.github/workflows/research-integrity.yml) requires trained, ablated, corrupted and replayed CPU evidence. [Distribution checks](../.github/workflows/release-validation.yml) install the exact wheel and sdist off-tree, run CLI, skill, demo, timeout, stop and MCP checks, and exercise both Pi configurations.
+4. [Scientific integrity](validation/scientific-integrity.md) installs the wheel from `python-dist` in a clean core environment. A second job reproduces the ordered controls from the downloaded evidence and exercises wrong-verdict copies. Release-branch PRs rehearse this gate. Inspect `SCIENTIFIC_VALIDATION_REPORT.md` and preserve `scientific-release-v1` and its manifest digest outside expiring Actions storage.
+5. [Assembly](../tools/release/manifest.py) checks the expected assets, repeat builds, Python reports, test outcomes, CPU verification, installed software, Pi and transcript replay. The CPU study, test suite and installed package must agree on the exact Python version within each matrix job. The controller source inventory, CPU driver, protocol, run IDs, JUnit revision, selected case count and test module coverage are checked before assembly. If a hosted runner updates between jobs, inspect the different versions and rerun the matrix on a consistent installation. It independently replays the scientific evidence with the selected wheel and Git revision. It writes the measured outcomes and digests under `reports.scientific`. It emits allowlisted fields to `validation-summary.json`, generates release notes and hashes five files in `SHA256SUMS`. Preserve a separate trusted digest of the checksum file. [Gate tests](../tests/release/test_release_gates.py) include missing, malformed, mismatched and failing evidence. This still assumes an honest runner.
+6. Check `validation-summary.json` against the intended Git revision, version and digests. Inspect the [readiness decision](../RELEASE_READINESS.md). Keep failed evidence. Make corrections in a new commit, rerun and never silently replace a published asset.
 
-Use an isolated checkout, not the live scientific environment. The root uv lock
-is the development project lock; a research workspace keeps its own scientific
-lock. Build outside the checkout:
+## Hosted gate and rollback
 
-```bash
-uv sync --locked --group dev --python 3.12
-uv run --no-sync python tools/check_quality.py
-uv run --no-sync pytest
-uv build --out-dir /tmp/expcon-release
-uv run --no-sync python tools/check_distribution.py /tmp/expcon-release
-uv run --no-sync python tools/validation/check_installation.py \
-  --wheel /tmp/expcon-release/expcon-0.2.0-py3-none-any.whl \
-  --interpreter current="$(uv run --no-sync python -c 'import sys; print(sys.executable)')" \
-  --report /tmp/expcon-installation.json
-cd integrations/pi-expcon
-npm ci --ignore-scripts
-npm run typecheck
-npm test
-npm pack --pack-destination /tmp/expcon-release
-```
+Only an explicitly authorized maintainer should advance the reviewed history, require hosted checks and protect tag creation. The [tag workflow](../.github/workflows/publish-release.yml) checks that the source is reachable from main, validates the peeled tag and reruns the gates. It assembles those exact validated binaries. A separate job requests GitHub build provenance. Publication verifies checksums and attestations, refuses existing releases, creates a draft, then publishes it. Check current repository permissions and rules separately.
 
-See the release-validation workflow for the complete clean Pi/MCP and SoL-Pi
-procedure. `SOL_PI_PACKAGE` selects a local reviewed SoL-Pi package directory for
-`integrations/pi-expcon/tests/installed.mjs`. The release fixture pins SoL-Pi
-0.1.1 at 219568034fa54ed121ede80961655e33dfb9d0e3. It verifies loading, MCP tools,
-skills, unrelated workspace discovery, positive/negative CPU results, corruption,
-persistent history and retry after reconnect. It does not test model-driven
-context reduction, inference quality or arbitrary interrupted process recovery.
+For a published file, verify it with `gh attestation verify FILE --repo Gramathon/expcon --signer-workflow Gramathon/expcon/.github/workflows/publish-release.yml --source-digest COMMIT --source-ref refs/tags/TAG` against independently obtained values. See [GitHub artifact attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations). No local artifact gains that assurance from generation of a checksum. If a release fails, preserve it, communicate affected identities through approved channels and follow [rollback](../MIGRATION_GUIDE.md).
+
+The [package registry assessment](../RELEASE_READINESS.md) is separate. No PyPI or npm upload should be inferred from a GitHub release.

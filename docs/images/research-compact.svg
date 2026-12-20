@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="404" height="348" viewBox="0 0 404 348" role="img" aria-labelledby="title desc">
+  <title id="title">How an EXPCON experiment works</title>
+  <desc id="desc">A researcher or agent can propose a hypothesis in machine learning, algorithms, simulation or hardware. Freeze the contract, run the experiment, verify the evidence, check the claim against the rule and record the verdict. The record informs the next hypothesis.</desc>
+  <defs>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="10" refX="7" refY="5" orient="auto">
+      <path d="M0 0 8 5 0 10Z" fill="#596a75"/>
+    </marker>
+  </defs>
+  <rect x=".5" y=".5" width="403" height="347" rx="9" fill="#faf9f5" stroke="#d4d7d4"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#202e39" text-anchor="middle" font-size="17" font-weight="bold">
+    <g stroke="#006b60" fill="#faf9f5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="translate(52 25)">
+        <path d="m-11-10 12 10-12 10m12-10 11-10M1 0l11 10"/>
+        <circle cx="-11" cy="-10" r="3.5"/><circle cx="-11" cy="10" r="3.5"/>
+        <circle cx="1" r="4"/><circle cx="12" cy="-10" r="3.5"/><circle cx="12" cy="10" r="3.5"/>
+      </g>
+      <g transform="translate(152 25)">
+        <path d="M0-6V0M-10 6V0H10V6"/>
+        <rect x="-6" y="-14" width="12" height="8" rx="2"/>
+        <rect x="-15" y="6" width="10" height="8" rx="2"/><rect x="5" y="6" width="10" height="8" rx="2"/>
+      </g>
+      <g transform="translate(252 25)">
+        <path d="M-14-13V13H15M-10 4Q-5-18 1-2T14-7" fill="none"/>
+      </g>
+      <g transform="translate(352 25)">
+        <rect x="-11" y="-11" width="22" height="22" rx="3"/>
+        <path d="M-5-5H5V5H-5Z M-6-15V-11M0-15V-11M6-15V-11M-6 11V15M0 11V15M6 11V15M-15-6H-11M-15 0H-11M-15 6H-11M11-6H15M11 0H15M11 6H15"/>
+      </g>
+    </g>
+    <g font-size="16" text-anchor="middle">
+      <text x="52" y="57">ML models</text>
+      <text x="152" y="57">Algorithms</text>
+      <text x="252" y="57">Simulation</text>
+      <text x="352" y="57">Hardware</text>
+    </g>
+    <g stroke="#596a75" stroke-width="2" fill="none">
+      <path d="M52 65V76H352V65M152 65V76M252 65V76"/>
+      <g marker-end="url(#arrow)">
+        <path d="M103 76V93"/>
+        <path d="M185 124H216"/>
+        <path d="M302 152V182"/>
+        <path d="M302 242V272"/>
+        <path d="M220 304H188"/>
+        <path d="M103 276V246"/>
+        <path d="M103 186V152" stroke-dasharray="5 4"/>
+      </g>
+    </g>
+    <g transform="translate(103 124)" fill="#fff">
+      <rect x="-82" y="-28" width="164" height="56" rx="7" fill="#202e39" stroke="#202e39" stroke-width="1.5"/>
+      <text y="-4">Propose a</text>
+      <text y="17">hypothesis</text>
+    </g>
+    <g transform="translate(302 124)" fill="#202e39">
+      <rect x="-82" y="-28" width="164" height="56" rx="7" fill="#fff" stroke="#82909a" stroke-width="1.5"/>
+      <text y="-4">Freeze the</text>
+      <text y="17">contract</text>
+    </g>
+    <g transform="translate(302 214)" fill="#202e39">
+      <rect x="-82" y="-28" width="164" height="56" rx="7" fill="#fff" stroke="#82909a" stroke-width="1.5"/>
+      <text y="-4">Run the</text>
+      <text y="17">experiment</text>
+    </g>
+    <g transform="translate(302 304)" fill="#202e39">
+      <rect x="-82" y="-28" width="164" height="56" rx="7" fill="#fff" stroke="#82909a" stroke-width="1.5"/>
+      <text y="-4">Verify the</text>
+      <text y="17">evidence</text>
+    </g>
+    <g transform="translate(103 304)" fill="#202e39">
+      <rect x="-82" y="-28" width="164" height="56" rx="7" fill="#fff" stroke="#82909a" stroke-width="1.5"/>
+      <text y="-4">Check the claim</text>
+      <text y="17">against the rule</text>
+    </g>
+    <g transform="translate(103 214)" fill="#005a50">
+      <rect x="-82" y="-28" width="164" height="56" rx="7" fill="#e0f2ed" stroke="#006b60" stroke-width="1.5"/>
+      <text y="-4">Record the</text>
+      <text y="17">verdict</text>
+    </g>
+  </g>
+</svg>

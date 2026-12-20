@@ -22,6 +22,11 @@ from expcon.hashing.digest import file_sha256
 from expcon.lifecycle.experiment_state import ExperimentLifecycle
 
 
+def require(condition, label):
+    if not condition:
+        raise ValueError("Validation failed for " + label)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -293,10 +298,13 @@ def main():
             summaries.append(entry)
             preserve()
             expected = "SUPPORTED" if label == "positive" else "NOT_SUPPORTED"
-            assert adjudication["scientific_verdict"] == expected, entry
-            assert (
+            require(
+                adjudication["scientific_verdict"] == expected, "CPU control verdict"
+            )
+            require(
                 adjudication["execution_status"] == "COMPLETED"
-                and adjudication["evidence_status"] == "VERIFIED"
+                and adjudication["evidence_status"] == "VERIFIED",
+                "verified successful execution",
             )
             return entry
 
@@ -313,13 +321,18 @@ def main():
             candidate_model = json.loads(
                 (Path(candidate["evidence_path"]) / "outputs/model.json").read_text()
             )
-            assert len(reference_model["weights"]) == len(candidate_model["weights"])
+            require(
+                len(reference_model["weights"]) == len(candidate_model["weights"]),
+                "matching model dimensions",
+            )
             deltas = [
                 abs(a - b)
                 for a, b in zip(reference_model["weights"], candidate_model["weights"])
             ]
             deltas.append(abs(reference_model["bias"] - candidate_model["bias"]))
-            assert all(math.isfinite(value) for value in deltas)
+            require(
+                all(math.isfinite(value) for value in deltas), "finite model deltas"
+            )
             comparisons.append(
                 {
                     "run_id": candidate["run_id"],
@@ -339,17 +352,20 @@ def main():
                     == candidate["artifact_hashes"],
                 }
             )
-        assert all(
-            item["same_contract"]
-            and item["same_bundle"]
-            and item["same_environment"]
-            and item["accuracy_delta"]
-            <= protocol["replay_tolerances"]["accuracy_absolute"]
-            and item["log_loss_delta"]
-            <= protocol["replay_tolerances"]["log_loss_absolute"]
-            and item["model_max_absolute_delta"]
-            <= protocol["replay_tolerances"]["weight_absolute"]
-            for item in comparisons
+        require(
+            all(
+                item["same_contract"]
+                and item["same_bundle"]
+                and item["same_environment"]
+                and item["accuracy_delta"]
+                <= protocol["replay_tolerances"]["accuracy_absolute"]
+                and item["log_loss_delta"]
+                <= protocol["replay_tolerances"]["log_loss_absolute"]
+                and item["model_max_absolute_delta"]
+                <= protocol["replay_tolerances"]["weight_absolute"]
+                for item in comparisons
+            ),
+            "positive trial reproducibility",
         )
         report["replay_comparisons"] = comparisons
         trusted_run = lifecycle.load_run(first["run_id"])
@@ -366,9 +382,10 @@ def main():
             .adjudicate(first["run_id"], evidence_dir=tampered)
             .to_dict()
         )
-        assert (
+        require(
             not failure["verified"]
-            and tamper_adjudication["scientific_verdict"] == "INCONCLUSIVE"
+            and tamper_adjudication["scientific_verdict"] == "INCONCLUSIVE",
+            "corruption rejection",
         )
         report["integrity_failure"] = {
             "verification": failure,

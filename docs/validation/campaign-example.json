@@ -1,0 +1,96 @@
+{
+  "archives": [
+    {
+      "archive_id": "d275efec75eb15831d8155e76862baf2fd3386d54888a3b2b04b6cc4eebbe961",
+      "files": 52,
+      "logical_bytes": 229040,
+      "manifest_bytes": 9159,
+      "new_payload_bytes": 226265,
+      "objects": 41,
+      "repeat_bytes": 0,
+      "run_id": "run-afd75664174e41828b4eeac2cf582906",
+      "source_files_unchanged": 89,
+      "status": "PASS",
+      "unique_payload_bytes": 226265
+    },
+    {
+      "archive_id": "f66b30f6aed269985ce8793c295f3e7202ab76e9c3896ac3d99a9c53a5de64a7",
+      "files": 52,
+      "logical_bytes": 231277,
+      "manifest_bytes": 9164,
+      "new_payload_bytes": 219658,
+      "objects": 41,
+      "repeat_bytes": 0,
+      "run_id": "run-8fab7cd519b04a2886e70a96b2d112a5",
+      "source_files_unchanged": 89,
+      "status": "PASS",
+      "unique_payload_bytes": 228434
+    },
+    {
+      "archive_id": "cbbe8ff45ffd7181affd8075077effc1e6ac8169303920c313410c8dbdc8fe3e",
+      "files": 52,
+      "logical_bytes": 231243,
+      "manifest_bytes": 9163,
+      "new_payload_bytes": 208812,
+      "objects": 41,
+      "repeat_bytes": 0,
+      "run_id": "run-dd37d892811644d79453bb4b455364d9",
+      "source_files_unchanged": 89,
+      "status": "PASS",
+      "unique_payload_bytes": 228400
+    }
+  ],
+  "bytes": {
+    "archive_file_blocks": 983040,
+    "logical_file_references": 691560,
+    "manifests": 27486,
+    "unique_payload": 654735
+  },
+  "checkpoints": [
+    {
+      "arm": "control",
+      "checkpoint_id": "336f9ce13418be81335da0e685dea2c65a6d7fe1a83e7406b1b191e8a64fcba0",
+      "decision": "CONTINUE",
+      "evidence_id": "ev-run-afd75664174e41828b4eeac2cf582906-a7ae77da95e44a20a90ab49392abd010",
+      "outcome": "NOT_SUPPORTED",
+      "remaining": 2,
+      "run_id": "run-afd75664174e41828b4eeac2cf582906"
+    },
+    {
+      "arm": "intervention",
+      "checkpoint_id": "b133d08e494f3b5ba1bfb4ff85d094cd206d015ec31486ec650149521e29b536",
+      "decision": "CONTINUE",
+      "evidence_id": "ev-run-8fab7cd519b04a2886e70a96b2d112a5-30dfc22b1e194a189325d6da3114af28",
+      "outcome": "SUPPORTED",
+      "remaining": 1,
+      "run_id": "run-8fab7cd519b04a2886e70a96b2d112a5"
+    },
+    {
+      "arm": "replication",
+      "checkpoint_id": "919e1a36b93c95e0cecf7d75ecd5c418623d48c9ff901540d6bbc507a6b557bb",
+      "decision": "PROMOTE",
+      "evidence_id": "ev-run-dd37d892811644d79453bb4b455364d9-c92cf3bf37bf4fcbad34796cb5c33e1f",
+      "outcome": "SUPPORTED",
+      "remaining": 0,
+      "run_id": "run-dd37d892811644d79453bb4b455364d9"
+    }
+  ],
+  "control_byte_equivalent": false,
+  "limits": {
+    "operational_readiness": "NOT_EVALUATED",
+    "performance_improvement": "NOT_EVALUATED",
+    "physical_execution": "UNATTESTED"
+  },
+  "plan_id": "0cebdbd7f14e45c8df2a7a665b54cb7288b602850fa709193b52949750bf2b8f",
+  "replication": {
+    "byte_equivalent": true,
+    "distinct_run_ids": true,
+    "same_bundle": true,
+    "same_design": true,
+    "same_environment": true,
+    "scope": "REQUIRED_OUTPUT_BYTES"
+  },
+  "script_sha256": "cd98291ca9ffe05330b4c58505e5105501e6cae466b0a4708984cbc2e648397b",
+  "status": "PASS",
+  "version": "0.3.0rc1"
+}

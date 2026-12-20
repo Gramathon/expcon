@@ -28,6 +28,7 @@ from expcon.util.json_io import atomic_json, file_lock
 from expcon.backends.kaggle import KaggleApiTransport, KaggleCliTransport, KaggleTransportError
 from expcon.hashing.digest import file_sha256
 from expcon.runner.invocation import InvocationError, resolve_invocation
+from expcon.runner.runtime import DEFAULT_STAGE_SECONDS, LocalRuntime, request_stop, runtime_status
 
 
 class BackendError(Exception):
@@ -121,7 +122,8 @@ class LocalBackend(ExecutionBackend):
     def capabilities(self) -> dict[str, Any]:
         return {"generic": {"execute": True}, "training": {"managed": False},
                 "sampling": {"native": True}, "artifacts": {"fetch_checkpoint": True},
-                "observability": {"status": True, "logs": True}}
+                "observability": {"status": True, "logs": True},
+                "runtime": {"max_runtime_seconds": True, "manual_stop": True}}
 
     def submit(self, bundle: Path, context: RunContext) -> str:
         if not getattr(context, "run_id", ""):
@@ -160,26 +162,30 @@ class LocalBackend(ExecutionBackend):
         json.loads(manifest_path.read_text(encoding="utf-8"))
 
         stages = self._extract_stages_from_contract(bundle_path)
+        execution = json.loads((bundle_path / "resolved_contract.json").read_text())["execution"]
+        runtime = LocalRuntime(run_dir, execution)
         results = []
         overall_success = True
 
-        for stage in stages:
-            stage_result = self._execute_stage(stage, bundle_path, run_dir, context)
-            results.append(stage_result)
-            if not stage_result.success:
-                overall_success = False
-                break
-
-        # Write results
-        (run_dir / "results.json").write_text(
-            json.dumps(
-                {"run_id": run_id, "success": overall_success, "stages": [r.to_dict() for r in results]},
-                indent=2,
-                sort_keys=True,
-            )
-            + "\n",
-            encoding="utf-8",
-        )
+        try:
+            for stage in stages:
+                if not runtime.begin(stage["id"]):
+                    overall_success = False
+                    break
+                stage_result = self._execute_stage(stage, bundle_path, run_dir, context, runtime)
+                results.append(stage_result)
+                if not stage_result.success:
+                    overall_success = False
+                    break
+        except BaseException:
+            runtime.finish(False)
+            raise
+        receipt = runtime.finish(overall_success)
+        overall_success = receipt["outcome"] == "COMPLETED"
+        atomic_json(run_dir / "results.json", {
+            "run_id": run_id, "success": overall_success, "runtime": receipt,
+            "stages": [r.to_dict() for r in results],
+        }, replace=False)
 
         # Write status file
         status = "completed" if overall_success else "failed"
@@ -209,7 +215,8 @@ class LocalBackend(ExecutionBackend):
         return []
 
     def _execute_stage(
-        self, stage: dict[str, Any], bundle_path: Path, run_dir: Path, context: RunContext
+        self, stage: dict[str, Any], bundle_path: Path, run_dir: Path, context: RunContext,
+        runtime: LocalRuntime | None = None,
     ) -> Any:
         from expcon.runner.runner import StageResult
 
@@ -270,14 +277,28 @@ class LocalBackend(ExecutionBackend):
                 # Always prefer the immutable bundled closure to the host checkout.
                 runtime_environment["PYTHONPATH"] = str(source_root)
             process_record["pythonpath"] = runtime_environment.get("PYTHONPATH")
+            before = os.times()
             started = time.monotonic()
+            if runtime is not None and not runtime.check():
+                process_record.update(spawn_attempted=False, exception=runtime.reason)
+                atomic_json(stage_output_dir / "process.json", process_record)
+                return StageResult(stage_id=stage_id, success=False, error=runtime.reason or "STOPPED")
             process = subprocess.Popen(
                 command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                cwd=str(bundle_path), env=runtime_environment,
+                cwd=str(bundle_path), env=runtime_environment, errors="replace", start_new_session=True,
             )
             process_record["dispatch_seconds"] = time.monotonic() - started
             process_record["child_pid"] = process.pid
-            stdout, stderr = process.communicate(timeout=300)
+            if runtime is None:
+                stdout, stderr = process.communicate(timeout=DEFAULT_STAGE_SECONDS)
+            else:
+                stdout, stderr = runtime.wait(process, started)
+                process_record["exception"] = runtime.reason
+                process_record["max_runtime_seconds"] = runtime.limit
+            after = os.times()
+            process_record["controller_children_cpu_seconds"] = (
+                after.children_user + after.children_system - before.children_user - before.children_system
+            )
             stdout, stderr = self._redact_output(stdout, context), self._redact_output(stderr, context)
             process_record["returncode"] = process.returncode
             process_record["duration_seconds"] = time.monotonic() - started
@@ -288,9 +309,9 @@ class LocalBackend(ExecutionBackend):
             )
             return StageResult(
                 stage_id=stage_id,
-                success=process.returncode == 0,
+                success=process.returncode == 0 and not process_record["exception"],
                 output=stdout,
-                error=stderr if process.returncode != 0 else "",
+                error=process_record["exception"] or (stderr if process.returncode != 0 else ""),
                 duration_seconds=process_record["duration_seconds"],
             )
         except subprocess.TimeoutExpired:
@@ -349,6 +370,10 @@ class LocalBackend(ExecutionBackend):
         run_dir = self.workspace_root / ".expcon" / "runs" / run_id
         status_file = run_dir / "status.txt"
         if not status_file.exists():
+            if (run_dir / "runtime.json").is_file():
+                record = runtime_status(run_dir)
+                return RunStatus(run_id=run_id, state="running", message="Local execution",
+                                 details={"runtime": record})
             return RunStatus(run_id=run_id, state="pending", message="Run not found")
         status = status_file.read_text(encoding="utf-8").strip()
         results_file = run_dir / "results.json"
@@ -360,7 +385,7 @@ class LocalBackend(ExecutionBackend):
                 run_id=run_id,
                 state=status,
                 progress=completed / total if total > 0 else 0.0,
-                message=f"{completed}/{total} stages completed",
+                message=results.get("runtime", {}).get("outcome") if status == "failed" and results.get("runtime") else f"{completed}/{total} stages completed",
                 details=results,
             )
         return RunStatus(run_id=run_id, state=status, message=status)
@@ -374,25 +399,29 @@ class LocalBackend(ExecutionBackend):
         # Copy stage outputs
         stages_dir = run_dir / "stages"
         if stages_dir.exists():
+            from expcon.util.path import require_regular_tree
+            require_regular_tree(stages_dir)
             evidence_dir = dest / "evidence"
             evidence_dir.mkdir(parents=True, exist_ok=True)
             for stage_dir in stages_dir.iterdir():
                 if stage_dir.is_dir():
                     target = evidence_dir / stage_dir.name
-                    if target.exists():
-                        shutil.rmtree(target)
-                    shutil.copytree(stage_dir, target)
+                    shutil.copytree(stage_dir, target, symlinks=True)
 
         # Copy results
         results_file = run_dir / "results.json"
         if results_file.exists():
+            if results_file.is_symlink() or not results_file.is_file():
+                raise ValueError("UNSAFE_PATH: results.json")
             shutil.copy2(results_file, dest / "evidence" / "results.json")
 
         return dest / "evidence"
 
     def cancel(self, run_id: str) -> bool:
-        # Synchronous API has no safe cross-process cancellation handle.
-        return False
+        try:
+            return request_stop(self.workspace_root, run_id)["status"] == "CANCELLED"
+        except ValueError:
+            return False
 
 
 class KaggleBackend(ExecutionBackend):

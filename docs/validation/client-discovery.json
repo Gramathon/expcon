@@ -1,0 +1,21 @@
+{
+  "catalog_sha256": "4c61cf17d1e87f677ec60c159eee47cc650de858df319ce67d342de8c8123219",
+  "claude": {
+    "client": "2.1.263 (Claude Code)",
+    "reported_connected": true
+  },
+  "codex": {
+    "client": "codex-cli 0.179.0",
+    "input_and_output_schemas_match": true,
+    "server_info_version": "1.30.0",
+    "status": "PASS",
+    "tools": 34
+  },
+  "installed_distributions": {
+    "expcon": "0.3.0rc1",
+    "mcp": "1.30.0"
+  },
+  "model_turns": 0,
+  "tool_schema": "expcon-tools-v2",
+  "transport": "stdio"
+}

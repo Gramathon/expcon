@@ -1,0 +1,12 @@
+{
+  "baseline": "0.2.0",
+  "candidate": "0.3.0rc1",
+  "status": "PASS",
+  "files_unchanged": 91,
+  "identity": {
+    "contract_hash": "104c2cdbfbd9b34615f54346532d4029e11b00a3c8547dd9200da12082364691",
+    "scientific_hash": "dfb20595c4786bf62745476497d6e79f9643891bc2b310f77a32d7c0aef5e22d",
+    "execution_hash": "817401704837fa32cdc7a60e12bad3089b799e3d1adcd50db2378f83b16f4eb3",
+    "bundle_id": "0aa336c41a3f376e3a95e62dbcf83f24c98cc8c43e729903ed5c6ca6d054925a"
+  }
+}

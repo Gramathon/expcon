@@ -1,0 +1,26 @@
+-- Costs in the public route study are unary naturals. No imports or axioms.
+pub data Cost : Type 0 where
+  empty : Cost
+  next : Cost → Cost
+
+abbrev pub add : Cost → Cost → Cost
+add empty b = b
+add (next a) b = next (add a b)
+
+abbrev pub one : Cost
+one = next empty
+
+abbrev pub two : Cost
+two = next one
+
+abbrev pub eight : Cost
+eight = next (next (next (next (next (next two)))))
+
+abbrev pub fifteen : Cost
+fifteen = next (next (next (next (next (next (next eight))))))
+
+-- With path costs 1, 2, 2, 2 the saving is 8 against a direct cost of 15.
+pub balance : (i : 𝕀) → Cost
+  [ i = 0 ↦ add (add (add (add one two) two) two) eight
+  | i = 1 ↦ fifteen ]
+balance i = fifteen

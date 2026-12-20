@@ -1,0 +1,108 @@
+{
+  "checker": {
+    "id": "independent_audit",
+    "sha256": "72492014d6cd43fb78d8cb06c4aec484b29c1d606683147ac789ef0065d9f861",
+    "version": "v1"
+  },
+  "harness": {
+    "audit.py": "72492014d6cd43fb78d8cb06c4aec484b29c1d606683147ac789ef0065d9f861",
+    "driver.py": "9d842879b74532cd7cdb6239ec31d774b939fbb9e30c340650894c1a7d7d9a87",
+    "records.py": "2c2ea2cc4c2089d4f241d79a1687bc13c9702d27a8be16b915e3ba2d7fd72280",
+    "replay.py": "cd3db782cf198aa4957354b90e2c9288d338215538c74533f40d13be15dc9260",
+    "report.py": "90f17987285cc2a676d28e9c48347d1b26abce9bf48b913cca2258d0d2ba3fba",
+    "study.py": "8abc70c14f6b0791037b233cfe24efd76b5470556122878becfcfa453c8ad484",
+    "world.py": "bd10bccb05bca8df24d0757721b56c8c78f965f25177fcb6e1737af713cb03de"
+  },
+  "mode": "replication",
+  "plans": [
+    {
+      "bundle_id": "deb0fc0006e3b4d8c586abccf13652868e59ac2d969891c183ad3cc37b6aba75",
+      "bundle_identity_algorithm": "expcon-bundle-v3",
+      "contract_hash": "21faee079e92744ce03e67ef9881a53a77a24a32d417650c6d8c3bead09572bd",
+      "experiment_id": "E12_610001",
+      "version": "v001"
+    },
+    {
+      "bundle_id": "d40d3cbd05cf85b8afe6635ba7dd8f6399fba3c480d0faf233dba6ec9eb9cddf",
+      "bundle_identity_algorithm": "expcon-bundle-v3",
+      "contract_hash": "138a0e867ad4d7aa48fe9200c89561e84ffec431368677e62555e293eb109f3e",
+      "experiment_id": "E12_610002",
+      "version": "v001"
+    },
+    {
+      "bundle_id": "bd33f0ee48c227e42d484ff037d9cfd5ce327691f1b9b29999082363b39b1868",
+      "bundle_identity_algorithm": "expcon-bundle-v3",
+      "contract_hash": "9075b1919b38246c22f4e9685dad7f06d315945e5f14ddcf180cf44564873adf",
+      "experiment_id": "E12_610003",
+      "version": "v001"
+    },
+    {
+      "bundle_id": "d925bace9df290c1dee583ee38788902bd54750af6e67ad19a25b795b93454ef",
+      "bundle_identity_algorithm": "expcon-bundle-v3",
+      "contract_hash": "23f4e2a068239b96bc780adef91271b18ed6a6d7332e5aef683068be09d267f0",
+      "experiment_id": "E12_610004",
+      "version": "v001"
+    },
+    {
+      "bundle_id": "a43a8c38e7c137a76a2a91bcacfafdc992f6d9372f261be69bc69bb0f48b91f2",
+      "bundle_identity_algorithm": "expcon-bundle-v3",
+      "contract_hash": "873e46a2825078f1a2642fd013250e06e5566e01ddcc5e9a3916bec9ad856d5d",
+      "experiment_id": "E12_610005",
+      "version": "v001"
+    },
+    {
+      "bundle_id": "47aa924149907e443d0c9def718b9f55288ee760963c680cb757c2ee09084240",
+      "bundle_identity_algorithm": "expcon-bundle-v3",
+      "contract_hash": "7c4b5466e0cbf94786f395fc07d4b7ed406e3dd55cf406b251fe53c95aad53f0",
+      "experiment_id": "E12_610006",
+      "version": "v001"
+    },
+    {
+      "bundle_id": "4fab33bc7127f9302c238d904fa66e139bf38bc035fbf7a83b0bf4e7592d428e",
+      "bundle_identity_algorithm": "expcon-bundle-v3",
+      "contract_hash": "ab06a9066922d27fe4d9b23c754e22e8f959035582f45e5b86e02aa50c53c8e3",
+      "experiment_id": "E12_610007",
+      "version": "v001"
+    },
+    {
+      "bundle_id": "f6fe9b4b1c0de164588ca448b48b0da94b611a6f511802155dc7acc40b1f3ce3",
+      "bundle_identity_algorithm": "expcon-bundle-v3",
+      "contract_hash": "087d434bb413f181e8978c31d20cf4b9543421b9a310c0b8473c03eb5d8da9ee",
+      "experiment_id": "E12_610008",
+      "version": "v001"
+    },
+    {
+      "bundle_id": "5d97b726372b737867471c557b6256e809fd6c85f8b13e965db8299321dbcafe",
+      "bundle_identity_algorithm": "expcon-bundle-v3",
+      "contract_hash": "179efc7159c35c302b03c3c94db5aaef5ae8ba5512e436ba31a890d24c1d00e4",
+      "experiment_id": "E12_610009",
+      "version": "v001"
+    },
+    {
+      "bundle_id": "de93483201bb6074d319cc570131c9804ed8d10398592c0c738790c025fc3be4",
+      "bundle_identity_algorithm": "expcon-bundle-v3",
+      "contract_hash": "bc58e908e8602ff45460a743fafaa55979f935d245410040a369aad283f41b4e",
+      "experiment_id": "E12_610010",
+      "version": "v001"
+    },
+    {
+      "bundle_id": "5f16c7c85ad484fdc4dd01569be3e2407e3779a19a669de7c64203c1db5c399c",
+      "bundle_identity_algorithm": "expcon-bundle-v3",
+      "contract_hash": "3658d174bb8b19fd75cb629f1907bcf0e69efb2d270d93528739ca7dfa807ede",
+      "experiment_id": "E12_610011",
+      "version": "v001"
+    },
+    {
+      "bundle_id": "025861f2a2c872ab6113592b5acbcb94c3db76c02047c60dc9227b6c17d60908",
+      "bundle_identity_algorithm": "expcon-bundle-v3",
+      "contract_hash": "cd5a61fa4d5fb86e4d31f296944fea30f6a91240f5b60c41c1aae8a9cd166fde",
+      "experiment_id": "E12_610012",
+      "version": "v001"
+    }
+  ],
+  "protocol_sha256": "2f5d418976974b6fcbf1682d872ac6c29719685ce7bfabce0a4cb9b0804dfc0a",
+  "python": "3.12.13",
+  "rows": [],
+  "source_commit": "af7f57e0378947ff074fa23c5fb3dfa1fc8905d7",
+  "version": "0.3.0rc1"
+}

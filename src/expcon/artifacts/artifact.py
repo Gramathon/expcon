@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import json
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
 from expcon.hashing.digest import file_sha256
 from expcon.util.json_io import atomic_json, file_lock
-from expcon.util.path import safe_identifier
+from expcon.util.path import contained_path, safe_identifier
 
 
 class ArtifactError(Exception):
@@ -138,20 +138,41 @@ class ArtifactRegistry:
         self._save()
         return artifact
 
+    def _view(self, artifact: Artifact) -> Artifact:
+        """Map collected outputs onto this workspace without rewriting history."""
+        from expcon.evidence.collection import recorded_evidence
+
+        output = artifact.metadata.get("evidence_path")
+        if (
+            not output or self.run_dir.parent.name != "runs"
+            or self.run_dir.parent.parent.name != ".expcon"
+        ):
+            return artifact
+        suffix = ("outputs", *Path(output).parts)
+        path = Path(artifact.path)
+        if self.run_dir.name != artifact.run_id or path.parts[-len(suffix):] != suffix:
+            raise ArtifactError("INVALID_ARTIFACT_REFERENCE")
+        evidence = recorded_evidence(
+            self.run_dir.parents[2], artifact.run_id, str(path.parents[len(suffix) - 1])
+        )
+        selected = contained_path(evidence, "outputs/" + output)
+        return replace(artifact, path=str(selected))
+
     def get(self, artifact_id: str) -> Optional[Artifact]:
         """Look up an artifact by ID."""
         self._load()
         for a in self._artifacts:
             if a.artifact_id == artifact_id:
-                return a
+                return self._view(a)
         return None
 
     def list(self, artifact_type: Optional[str] = None) -> list[Artifact]:
         """List all artifacts, optionally filtered by type."""
         self._load()
-        if artifact_type is None:
-            return list(self._artifacts)
-        return [a for a in self._artifacts if a.artifact_type == artifact_type]
+        return [
+            self._view(a) for a in self._artifacts
+            if artifact_type is None or a.artifact_type == artifact_type
+        ]
 
     def verify(self, file_path: Path, artifact_id: str) -> bool:
         """Verify that a file matches the registered artifact hash."""

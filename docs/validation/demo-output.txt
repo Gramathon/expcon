@@ -1,0 +1,19 @@
+EXPCON   •   Scripted route search   •   Local CPU
+
+experiments/shortcut   frozen 21fb67cb4e4c   run-shortcut-69b5f7dd
+  Estimated saving  13
+  COMPLETED / COMPLIANT / VERIFIED
+  enumerate_paths  REJECT  NO_SUCH_PATH
+  relax  REJECT  MISSING_OR_INVALID_HOP
+  QUARANTINED / INCONCLUSIVE
+  Registering successor with a different route
+
+experiments/detour   frozen 526a175d0804   run-detour-63117464
+  Estimated saving  8
+  COMPLETED / COMPLIANT / VERIFIED
+  enumerate_paths  ACCEPT  {"optimal": 1, "saving": 8}
+  relax  ACCEPT  {"optimal": 1, "saving": 8}
+  AGREED / SUPPORTED
+
+History retained in $scratch/routes
+From that directory run expcon prior --json

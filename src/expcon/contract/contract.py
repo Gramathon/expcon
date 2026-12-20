@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from functools import lru_cache
 from importlib.resources import files
 from pathlib import Path
 from typing import Any
@@ -17,6 +18,20 @@ SCHEMA_DIR = Path(__file__).resolve().parents[3] / "schemas"
 
 class ContractError(Exception):
     """Raised when a contract is structurally invalid or fails validation."""
+
+
+class _ContractLoader(yaml.SafeLoader):
+    """Keep YAML merges but never let a repeated explicit key silently win."""
+
+    def construct_mapping(self, node, deep=False):
+        seen = set()
+        for key, _ in node.value:
+            if isinstance(key, yaml.ScalarNode):
+                identity = (key.tag, key.value)
+                if identity in seen:
+                    raise ContractError(f"Duplicate contract key: {key.value}")
+                seen.add(identity)
+        return super().construct_mapping(node, deep=deep)
 
 
 def _load_schema(name: str) -> dict:
@@ -40,21 +55,26 @@ def load_contract(path: Path | str) -> "ExperimentContract":
         raise ContractError(f"Contract file not found: {path}")
 
     text = path.read_text(encoding="utf-8")
-    if path.suffix in (".yaml", ".yml"):
-        data = yaml.safe_load(text)
-    elif path.suffix == ".json":
-        data = json.loads(text)
-    else:
-        # Try YAML first, then JSON
-        try:
-            data = yaml.safe_load(text)
-        except Exception:
-            data = json.loads(text)
+    try:
+        if path.suffix == ".json":
+            from expcon.verification.policy import strict_json
+            data = strict_json(text.encode("utf-8"))
+        else:
+            data = yaml.load(text, Loader=_ContractLoader)
+    except (yaml.YAMLError, ValueError) as exc:
+        raise ContractError(f"Invalid contract document: {exc}") from exc
 
     if not isinstance(data, dict):
         raise ContractError("Contract root must be a mapping/dict")
 
     return ExperimentContract(data, source_path=path)
+
+
+@lru_cache(maxsize=2)
+def _validator(version: int) -> jsonschema.Draft7Validator:
+    schema = _load_schema(f"experiment-v{version}.json")
+    jsonschema.Draft7Validator.check_schema(schema)
+    return jsonschema.Draft7Validator(schema)
 
 
 def validate_contract(contract: dict | "ExperimentContract") -> None:
@@ -64,11 +84,26 @@ def validate_contract(contract: dict | "ExperimentContract") -> None:
     else:
         data = contract
 
-    schema = _load_schema("experiment.schema.json")
+    version = data.get("schema_version")
+    if type(version) is not int or version not in {1, 2}:
+        raise ContractError("Unsupported experiment schema version")
     try:
-        jsonschema.validate(instance=data, schema=schema)
+        _validator(version).validate(data)
     except jsonschema.ValidationError as exc:
         raise ContractError(f"Contract schema validation failed: {exc.message} (at {list(exc.path)})") from exc
+    if version == 1 and "review" in data["evaluation"]:
+        raise ContractError("Independent review requires schema_version 2")
+    from expcon.runner.runtime import runtime_limit
+    try:
+        runtime_limit(data["execution"])
+    except ValueError as exc:
+        raise ContractError(str(exc)) from exc
+    if version == 2:
+        from expcon.verification.policy import validate_policy
+        try:
+            validate_policy(data)
+        except (TypeError, ValueError, KeyError, AttributeError) as exc:
+            raise ContractError(f"Invalid review policy: {exc}") from exc
 
 
 class ExperimentContract:

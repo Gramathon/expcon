@@ -1,5 +1,7 @@
 # Expcon MCP for Pi + sol-pi
 
+> For the complete 0.3 candidate surface see [agent integrations](agent-integrations/README.md), [runtime controls](compute-backends/README.md) and [the trust model](../TRUST_MODEL.md). The following guide describes the original lifecycle.
+
 For independent wheel/Pi installation, see [the installation guide](INSTALLATION.md).
 The standalone adapter supports EXPCON_MCP_EXECUTABLE and discovers research
 workspace environments or PATH without source-path injection.

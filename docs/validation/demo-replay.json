@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "scope": "sealed route observations and fixed public graph",
+  "optimum_cost": 7,
+  "results": [
+    {
+      "path": [
+        0,
+        1,
+        5
+      ],
+      "estimated": 13,
+      "actual_saving": null,
+      "replayed": "INCONCLUSIVE"
+    },
+    {
+      "path": [
+        0,
+        2,
+        3,
+        4,
+        5
+      ],
+      "estimated": 8,
+      "actual_saving": 8,
+      "replayed": "SUPPORTED"
+    }
+  ]
+}

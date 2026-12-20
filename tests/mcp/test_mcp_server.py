@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 import yaml
-from starlette.testclient import TestClient
+import httpx
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
@@ -78,8 +78,11 @@ async def test_real_stdio_client(workspace):
             assert not result.isError
 
 
-def test_http_initialize_and_origin(workspace):
-    with TestClient(create_app(str(workspace))) as client:
+async def test_http_initialize_and_origin(workspace):
+    app = create_app(str(workspace))
+    async with app.router.lifespan_context(app), httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://testserver"
+    ) as client:
         headers = {"Accept": "application/json, text/event-stream"}
         request = {
             "jsonrpc": "2.0",
@@ -91,10 +94,10 @@ def test_http_initialize_and_origin(workspace):
                 "clientInfo": {"name": "test", "version": "1"},
             },
         }
-        response = client.post("/mcp", json=request, headers=headers)
+        response = await client.post("/mcp", json=request, headers=headers)
         assert response.status_code == 200, response.text
         assert "result" in response.json()
-        response = client.post(
+        response = await client.post(
             "/mcp", json=request, headers={**headers, "Origin": "https://evil.example"}
         )
         assert response.status_code == 403

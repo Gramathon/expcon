@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from expcon.hashing.digest import file_sha256
-from expcon.util.path import contained_path
+from expcon.util.path import contained_path, require_regular_tree
 from expcon.contract.canonical import compute_contract_hash
 
 
@@ -109,7 +109,7 @@ class EvidenceVerifier:
 
     def __init__(self, evidence_dir: Path | str, bundle_path: Path | str | None = None,
                  *, expected_run=None):
-        self.evidence_dir = Path(evidence_dir).resolve()
+        self.evidence_dir = Path(evidence_dir).absolute()
         self.bundle_path = Path(bundle_path) if bundle_path else None
         self.manifest_path = self.evidence_dir / "evidence_manifest.json"
         self.expected_run = expected_run
@@ -123,6 +123,7 @@ class EvidenceVerifier:
         errors: list[str] = []
         manifest: dict[str, Any] = {}
         try:
+            require_regular_tree(self.evidence_dir)
             manifest = json.loads(self.manifest_path.read_text())
             self._verify(manifest, errors)
         except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:

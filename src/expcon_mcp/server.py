@@ -14,10 +14,16 @@ from mcp.server.transport_security import TransportSecuritySettings
 from expcon.service.controller import ExperimentService, page
 from expcon.bundle.bundle import BundleVerifier
 from expcon.contract.operations import diff_experiment
+from expcon.adjudication.adjudication import Adjudicator
+from expcon.campaign import Campaign
+from expcon.contract.contract import _load_schema
+from expcon.evidence.comparison import compare, resources
+from expcon.service.protocol import CAPABILITIES, response
 
 
 def create_server(workspace_root: str, port: int = 7680) -> FastMCP:
     service = ExperimentService(workspace_root)
+    campaigns = Campaign(service.root)
     mcp = FastMCP(
         "expcon",
         host="127.0.0.1",
@@ -38,6 +44,7 @@ def create_server(workspace_root: str, port: int = 7680) -> FastMCP:
 
         return {
             "version": __version__,
+            "protocol": CAPABILITIES,
             "trust_model": "trusted-host",
             "workspace": str(service.root),
             "kaggle": {
@@ -63,54 +70,60 @@ def create_server(workspace_root: str, port: int = 7680) -> FastMCP:
     @mcp.tool()
     def experiment_init(experiment: str, contract: dict) -> dict[str, Any]:
         """Create a new v3 editable draft; never replace an existing version."""
-        return service.init(experiment, contract)
+        return response(service.init, experiment, contract)
 
     @mcp.tool()
     def experiment_inspect(experiment: str) -> dict[str, Any]:
         """Read contract and authoritative lifecycle and frozen identity."""
-        return service.inspect(experiment)
+        return response(service.inspect, experiment)
 
     @mcp.tool()
     def experiment_validate(experiment: str) -> dict[str, Any]:
         """Validate the experiment structurally without executing science."""
-        return service.validate(experiment)
+        return response(service.validate, experiment)
 
     @mcp.tool()
     def experiment_preflight(
         experiment: str, inputs: dict[str, str] | None = None
     ) -> dict[str, Any]:
         """Compute the candidate identity to review before explicit freeze."""
-        return service.preflight(experiment, inputs)
+        return response(service.preflight, experiment, inputs)
 
     @mcp.tool()
     def experiment_freeze(
         experiment: str, expected_candidate_id: str
     ) -> dict[str, Any]:
         """Freeze the reviewed candidate; edits require another preflight."""
-        return service.freeze(experiment, expected_candidate_id)
+        return response(service.freeze, experiment, expected_candidate_id)
 
     @mcp.tool()
     def experiment_submit(
         draft_directory: str, expected_candidate_id: str | None = None
     ) -> dict[str, Any]:
         """Deprecated admission-only import and freeze. Does not execute a run."""
-        return service.import_draft(draft_directory, expected_candidate_id)
+        return response(service.import_draft, draft_directory, expected_candidate_id)
 
     @mcp.tool()
     def experiment_diff(experiment: str) -> dict[str, Any]:
         """Detect drift from retained frozen identity."""
-        service.validate(experiment)
-        return diff_experiment(service.experiment(experiment))
+
+        def checked_diff():
+            service.validate(experiment)
+            return diff_experiment(service.experiment(experiment))
+
+        return response(checked_diff)
 
     @mcp.tool()
     def experiment_bundle(experiment: str) -> dict[str, Any]:
         """Materialize and verify a clean frozen experiment bundle."""
-        return service.bundle(experiment)
+        return response(service.bundle, experiment)
 
     @mcp.tool()
     def bundle_verify(bundle: str, expected_bundle_id: str) -> dict[str, Any]:
         """Verify bundle bytes against an independently retained identity."""
-        return BundleVerifier(service.path(bundle), expected_bundle_id).verify()
+        return response(
+            lambda: BundleVerifier(service.path(bundle), expected_bundle_id).verify()
+        )
 
     @mcp.tool()
     def experiment_run(
@@ -121,58 +134,67 @@ def create_server(workspace_root: str, port: int = 7680) -> FastMCP:
         inputs: dict[str, str] | None = None,
     ) -> dict[str, Any]:
         """Explicitly execute a frozen bundle. Returns a durable run ID promptly."""
-        return service.run(experiment, idempotency_key, backend, kernel, inputs)
+        return response(
+            service.run, experiment, idempotency_key, backend, kernel, inputs
+        )
 
     @mcp.tool()
     def experiment_status(run_id: str) -> dict[str, Any]:
         """Reconcile persisted execution with backend observation."""
-        return service.status(run_id)
+        return response(service.status, run_id)
+
+    @mcp.tool()
+    def experiment_stop(run_id: str) -> dict[str, Any]:
+        """Request a local stop. Check experiment_status for the confirmed runtime outcome."""
+        return response(service.stop, run_id)
 
     @mcp.tool()
     def experiment_events(
         run_id: str, offset: int = 0, limit: int = 50
     ) -> dict[str, Any]:
         """Read a bounded page from the durable event ledger."""
-        return page(service.lifecycle.get_run_events(run_id), offset, limit)
+        return response(
+            lambda: page(service.lifecycle.get_run_events(run_id), offset, limit)
+        )
 
     @mcp.tool()
     def experiment_fetch(run_id: str) -> dict[str, Any]:
         """Collect immutable evidence from an observed completed run."""
-        return service.fetch(run_id)
+        return response(service.fetch, run_id)
 
     @mcp.tool()
     def experiment_verify(run_id: str) -> dict[str, Any]:
         """Verify evidence against retained run, bundle, and seals."""
-        return service.verify(run_id)
+        return response(service.verify, run_id)
 
     @mcp.tool()
     def experiment_adjudicate(run_id: str) -> dict[str, Any]:
         """Evaluate independent execution, contract, evidence, and scientific statuses."""
-        return service.adjudicate(run_id)
+        return response(service.adjudicate, run_id)
 
     @mcp.tool()
     def experiment_result(run_id: str) -> dict[str, Any]:
         """Read selected verification and adjudication; never runs lifecycle steps."""
-        return service.result(run_id)
+        return response(service.result, run_id)
 
     @mcp.tool()
     def experiment_artifacts(
         run_id: str, offset: int = 0, limit: int = 50
     ) -> dict[str, Any]:
         """List registered artifacts and provenance."""
-        return service.artifacts(run_id, offset, limit)
+        return response(service.artifacts, run_id, offset, limit)
 
     @mcp.tool()
     def artifact_read(
         run_id: str, artifact_id: str, offset: int = 0, limit: int = 8192
     ) -> dict[str, Any]:
         """Read a bounded range of a checksum-verified registered artifact."""
-        return service.artifact_read(run_id, artifact_id, offset, limit)
+        return response(service.artifact_read, run_id, artifact_id, offset, limit)
 
     @mcp.tool()
     def research_history(offset: int = 0, limit: int = 50) -> dict[str, Any]:
         """Recover proposals, runs, and decisions from persistent state."""
-        return service.history(offset, limit)
+        return response(service.history, offset, limit)
 
     @mcp.tool()
     def research_propose(
@@ -181,8 +203,8 @@ def create_server(workspace_root: str, port: int = 7680) -> FastMCP:
         """Append a research proposal; a proposal does not authorize execution."""
         if not hypothesis.strip():
             raise ValueError("HYPOTHESIS_REQUIRED")
-        return service.record(
-            "proposals", {**(details or {}), "hypothesis": hypothesis}
+        return response(
+            service.record, "proposals", {**(details or {}), "hypothesis": hypothesis}
         )
 
     @mcp.tool()
@@ -190,7 +212,8 @@ def create_server(workspace_root: str, port: int = 7680) -> FastMCP:
         interpretation: str, referenced_runs: list[str], details: dict | None = None
     ) -> dict[str, Any]:
         """Append interpretation with validated run references; never changes verdicts."""
-        return service.record(
+        return response(
+            service.record,
             "decisions",
             {
                 **(details or {}),
@@ -198,6 +221,71 @@ def create_server(workspace_root: str, port: int = 7680) -> FastMCP:
                 "referenced_runs": referenced_runs,
             },
         )
+
+    @mcp.tool()
+    def expcon_schema(name: str) -> dict[str, Any]:
+        """Read a packaged schema. Choose experiment-v1, experiment-v2 or campaign-v1."""
+        if name not in {"experiment-v1", "experiment-v2", "campaign-v1"}:
+            return {
+                "status": "BLOCKED",
+                "code": "UNKNOWN_SCHEMA",
+                "hint": "Use expcon_doctor for supported versions.",
+            }
+        return _load_schema(name + ".json")
+
+    @mcp.tool()
+    def experiment_review(run_id: str) -> dict[str, Any]:
+        """Run operator-provisioned independent checks on verified evidence or read the retained review."""
+        return response(Adjudicator(service.root).independent_review, run_id)
+
+    @mcp.tool()
+    def experiment_resources(run_id: str) -> dict[str, Any]:
+        """Read sealed resource observations. Unknown physical and performance claims stay separate."""
+        return response(resources, service.root, run_id)
+
+    @mcp.tool()
+    def experiment_compare(
+        reference: str, candidate: str, output: str
+    ) -> dict[str, Any]:
+        """Compare one required artifact from two verified runs and report design and runtime identities."""
+        return response(compare, service.root, reference, candidate, output)
+
+    @mcp.tool()
+    def research_prior(
+        experiment: str | None = None,
+        family: str | None = None,
+        offset: int = 0,
+        limit: int = 20,
+    ) -> dict[str, Any]:
+        """Retrieve outcomes by exact design, declared relationship or family, including negative results."""
+        return response(service.prior, experiment, family, offset, limit)
+
+    @mcp.tool()
+    def campaign_prepare(plan: dict) -> dict[str, Any]:
+        """Resolve a campaign-v1 plan of frozen local arms. Review the returned plan_id."""
+        return response(campaigns.prepare, plan)
+
+    @mcp.tool()
+    def campaign_register(plan: dict, expected_plan_id: str) -> dict[str, Any]:
+        """Register a reviewed plan once. No run is started."""
+        return response(campaigns.register, plan, expected_plan_id)
+
+    @mcp.tool()
+    def campaign_inspect(campaign_id: str) -> dict[str, Any]:
+        """Recover live decision, admissible arms, run IDs, budget and frozen criteria."""
+        return response(campaigns.inspect, campaign_id)
+
+    @mcp.tool()
+    def campaign_checkpoint(campaign_id: str) -> dict[str, Any]:
+        """Persist an immutable brief. Always re-inspect before continuation."""
+        return response(campaigns.checkpoint, campaign_id)
+
+    @mcp.tool()
+    async def campaign_run(campaign_id: str, arm: str) -> dict[str, Any]:
+        """Reserve one eligible arm and await local execution. Fetch, verify and adjudicate separately."""
+        import asyncio
+
+        return await asyncio.to_thread(response, campaigns.run, campaign_id, arm)
 
     return mcp
 

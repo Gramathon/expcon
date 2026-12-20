@@ -18,7 +18,8 @@ from expcon.backends.colab import ColabBackend
 from expcon.backends.tinker import TinkerBackend
 from expcon.evidence.evidence import EvidenceVerifier, bind_evidence
 from expcon.evidence.collection import collect_outputs, locate_evidence
-from expcon.util.json_io import atomic_json
+from expcon.util.json_io import atomic_json, file_lock
+from expcon.hashing.digest import file_sha256
 from expcon.adjudication.adjudication import Adjudicator
 from expcon.artifacts.artifact import ArtifactRegistry
 
@@ -37,6 +38,9 @@ def run(
     environment_bindings,
     as_json,
     reserved_run_id=None,
+    *,
+    campaign=None,
+    expected_bundle_id=None,
 ):
     """Run an experiment on a specified backend."""
     exp_path = _resolve_experiment(experiment)
@@ -59,6 +63,14 @@ def run(
             "status": "ERROR",
             "error": f"Backend '{backend}' not allowed. Allowed: {allowed_backends}",
         }
+    if backend != "local" and "max_runtime_seconds" in contract.data["execution"]:
+        return {"status": "BLOCKED", "reason": "RUNTIME_LIMIT_REQUIRES_LOCAL"}
+    if contract.schema_version == 2:
+        from expcon.verification.policy import material
+        try:
+            material(Path(workspace_root), contract.data)
+        except (ValueError, OSError) as exc:
+            return {"status": "BLOCKED", "reason": "REVIEW_MATERIAL_UNAVAILABLE", "error": str(exc)}
     bundle_dir = exp_path / "bundle"
     if not bundle_dir.exists():
         return {
@@ -82,6 +94,8 @@ def run(
             "details": bundle_compatibility,
         }
     materialized_bundle_id = bundle_check["bundle_id"]
+    if expected_bundle_id is not None and materialized_bundle_id != expected_bundle_id:
+        raise ValueError("FROZEN_BUNDLE_CHANGED")
     if materialized_bundle_id != bundle_compatibility["materialized_bundle_id"]:
         return {
             "status": "ERROR",
@@ -91,6 +105,8 @@ def run(
     environment_attestation = {}
     interpreter = None
     if backend == "local":
+        if accelerator not in {"none", "cpu"}:
+            return {"status": "BLOCKED", "reason": "UNATTESTED_LOCAL_ACCELERATOR"}
         try:
             environment_attestation = preflight_local_environment(
                 bundle_dir, workspace_root
@@ -118,6 +134,14 @@ def run(
         }
     named_inputs = _parse_named_bindings(input_bindings, "input")
     named_environment = _parse_named_bindings(environment_bindings, "environment")
+    from expcon.util.path import safe_identifier
+    for name in named_inputs:
+        safe_identifier(name)
+    if named_inputs and not any(
+        stage.get("invocation", contract.get("execution", "invocation"))
+        for stage in contract.get("execution", "stages", default=[])
+    ):
+        raise ValueError("UNDECLARED_RUNTIME_INPUT")
     input_admission = []
     for stage in contract.get("execution", "stages", default=[]):
         if backend == "kaggle" and contract.get("execution", "kaggle") is not None:
@@ -145,6 +169,13 @@ def run(
             for item in resolved.attestation.get("input_identities", {}).values()
         ):
             raise ValueError("SCIENTIFIC_INPUT_IDENTITY_REQUIRED")
+        if contract.schema_version == 2:
+            from expcon.verification.policy import check_exposure
+            check_exposure(contract.data, (
+                item["sha256"]
+                for identity in resolved.attestation.get("input_identities", {}).values()
+                for item in [identity, *identity.get("files", [])]
+            ))
         input_admission.append(resolved.attestation)
     run = lifecycle.create_run(
         run_id=reserved_run_id,
@@ -156,6 +187,7 @@ def run(
         kernel=kernel,
         accelerator=accelerator,
         metadata={
+            **({"campaign": campaign} if campaign is not None else {}),
             "bundle_compatibility": bundle_compatibility,
             "environment": environment_attestation,
             "frozen_contract": contract.data,
@@ -231,6 +263,7 @@ def run(
             return {
                 "status": "ERROR",
                 "error": backend_status.message,
+                "runtime": backend_status.details.get("runtime") if backend == "local" else None,
                 "run_id": run.run_id,
                 "backend_status": backend_status.details,
             }
@@ -244,6 +277,7 @@ def run(
             "frozen_bundle_id": lock["identity"]["bundle_id"],
             "kernel": kernel,
             "accelerator": accelerator,
+            "runtime": backend_status.details.get("runtime") if backend == "local" else None,
         }
         return result
     except Exception as exc:
@@ -326,19 +360,29 @@ def status(workspace_root, run_id, as_json):
         "kernel": run.kernel,
         "accelerator": run.accelerator,
         "backend_status": backend_status.details if backend_status else None,
+        "runtime": backend_status.details.get("runtime") if backend_status and run.backend == "local" else None,
     }
     return result
 
 
 def fetch(workspace_root, run_id, output_dir, as_json):
-    """Fetch evidence from a completed run."""
+    """Select at most one evidence version, even across CLI/MCP retries."""
+    lifecycle = ExperimentLifecycle(workspace_root)
+    with file_lock(lifecycle.run_dir(run_id) / ".evidence.lock"):
+        return _fetch_once(workspace_root, run_id, output_dir, as_json)
+
+
+def _fetch_once(workspace_root, run_id, output_dir, as_json):
     lifecycle = ExperimentLifecycle(workspace_root)
     try:
         run = lifecycle.load_run(run_id)
     except KeyError:
         return {"status": "ERROR", "error": f"Run not found: {run_id}"}
-    if output_dir is None:
-        output_dir = workspace_root / ".expcon" / "fetched" / run_id
+    if run.metadata.get("evidence_path"):
+        selected = locate_evidence(workspace_root, run)
+        if not selected.is_dir():
+            raise click.ClickException("Selected evidence is missing. Restore the original version.")
+        return {"status": "FETCHED", "run_id": run_id, "evidence_path": str(selected)}
     if run.backend == "local":
         backend: ExecutionBackend = LocalBackend(workspace_root)
     elif run.backend == "kaggle":
@@ -349,12 +393,7 @@ def fetch(workspace_root, run_id, output_dir, as_json):
         return {"status": "ERROR", "error": f"Unknown backend: {run.backend}"}
     import uuid
 
-    if run.state.value not in {
-        "RESULTS_AVAILABLE",
-        "EVIDENCE_FETCHED",
-        "EVIDENCE_VERIFIED",
-        "ADJUDICATED",
-    }:
+    if run.state.value != "RESULTS_AVAILABLE" or run.metadata.get("evidence_seals"):
         raise click.ClickException(
             "Fetch requires observed successful execution completion"
         )
@@ -434,6 +473,12 @@ def fetch(workspace_root, run_id, output_dir, as_json):
 def verify(workspace_root, run_id, bundle, as_json):
     """Verify evidence for a run."""
     lifecycle = ExperimentLifecycle(workspace_root)
+    with file_lock(lifecycle.run_dir(run_id) / ".evidence.lock"):
+        return _verify_selected(workspace_root, run_id, bundle)
+
+
+def _verify_selected(workspace_root, run_id, bundle):
+    lifecycle = ExperimentLifecycle(workspace_root)
     try:
         lifecycle.load_run(run_id)
     except KeyError:
@@ -463,6 +508,7 @@ def verify(workspace_root, run_id, bundle, as_json):
     atomic_json(report, result)
     record = lifecycle.load_run(run_id)
     record.metadata["verification_path"] = str(report.relative_to(workspace_root))
+    record.metadata["verification_sha256"] = file_sha256(report)
     lifecycle._save_run(record)
     current = lifecycle.load_run(run_id).state.value
     if result["verified"] and current == "EVIDENCE_FETCHED":

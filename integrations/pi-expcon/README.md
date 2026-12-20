@@ -3,12 +3,13 @@
 Thin adapter for the installed Python Expcon MCP server. Requires Pi 1.5.2 and
 Node >=22.19.0; runtime dependencies are provided by Pi, not bundled here.
 
-Download the versioned `pi-expcon-0.2.0.tgz` release asset, extract it, then:
+Use the locally built candidate archive or an authenticated release download.
+Verify checksums and release provenance before extraction.
 
 ```bash
 mkdir pi-expcon
 # Extract only the package you downloaded and verified with SHA256SUMS.
-tar -xzf pi-expcon-0.2.0.tgz -C pi-expcon
+tar -xzf pi-expcon-0.3.0-rc.1.tgz -C pi-expcon
 pi install ./pi-expcon/package
 ```
 

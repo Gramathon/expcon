@@ -47,6 +47,15 @@ def is_path_safe(path: Path, base: Path) -> bool:
         return False
 
 
+def require_regular_tree(root: Path) -> None:
+    """Reject links and special files before any untrusted output is read or copied."""
+    if root.is_symlink() or not root.is_dir():
+        raise ValueError("UNSAFE_PATH: expected a regular directory")
+    for path in root.rglob("*"):
+        if path.is_symlink() or not (path.is_file() or path.is_dir()):
+            raise ValueError("UNSAFE_PATH: links and special files are not evidence")
+
+
 def safe_extract_zip(zip_path: Path | str, dest: Path | str) -> list[str]:
     """Safely extract a zip archive, preventing path traversal.
 
