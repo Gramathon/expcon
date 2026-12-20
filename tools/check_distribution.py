@@ -91,6 +91,8 @@ def main():
                 prefix + "/" + f
                 for f in (
                     "README.md",
+                    "docs/images/research.svg",
+                    "docs/images/research-compact.svg",
                     "docs/images/shortcut.svg",
                     "docs/images/detour.svg",
                     "docs/images/demo.png",
