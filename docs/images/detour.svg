@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="404" height="222" viewBox="0 0 404 222" role="img" aria-labelledby="heading desc">
+  <title id="heading">Detour from 0 to 5</title>
+  <desc id="desc">The path from 0 through 2, 3 and 4 to 5 costs 1 + 2 + 2 + 2 = 7. It saves 8 over the direct cost of 15.</desc>
+  <defs>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 8 4 0 8Z" fill="#82909a"/>
+    </marker>
+    <marker id="chosen" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0 0 11 6 0 12Z" fill="#006b60"/>
+    </marker>
+  </defs>
+  <rect x=".5" y=".5" width="403" height="221" rx="9" fill="#faf9f5" stroke="#d4d7d4"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#202e39">
+    <text x="17" y="29" font-weight="700" font-size="21">Detour</text>
+    <text x="386" y="28" text-anchor="end" font-size="16" fill="#006b60" font-weight="bold">Estimated saving 8</text>
+    <g text-anchor="middle" font-size="16">
+      <g fill="none" stroke="#98a3a8" stroke-width="1.9" marker-end="url(#arrow)">
+        <path d="M46 134L104 82"/>
+        <path d="M130 80L188 132"/>
+        <path d="M50 145h49" stroke="#006b60" stroke-width="4.5" marker-end="url(#chosen)"/>
+        <path d="M134 145h49" stroke="#006b60" stroke-width="4.5" marker-end="url(#chosen)"/>
+        <path d="M218 145h49" stroke="#006b60" stroke-width="4.5" marker-end="url(#chosen)"/>
+        <path d="M302 145h49" stroke="#006b60" stroke-width="4.5" marker-end="url(#chosen)"/>
+        <path d="M34 161Q34 198 71 198H333Q370 198 370 164"/>
+      </g>
+      <rect x="186" y="188" width="32" height="20" fill="#faf9f5"/>
+      <g fill="#4d5c66">
+        <text x="61" y="98">2</text>
+        <text x="175" y="98">7</text>
+        <text x="76" y="134" fill="#006b60" font-weight="bold">1</text>
+        <text x="160" y="134" fill="#006b60" font-weight="bold">2</text>
+        <text x="244" y="134" fill="#006b60" font-weight="bold">2</text>
+        <text x="328" y="134" fill="#006b60" font-weight="bold">2</text>
+        <text x="202" y="204">15</text>
+      </g>
+      <g font-size="17" font-weight="bold">
+        <g transform="translate(34 145)">
+          <circle r="15.5" fill="#202e39" stroke="#202e39" stroke-width="1.5"/>
+          <text y="6" fill="#fff">0</text>
+        </g>
+        <g transform="translate(118 69)">
+          <circle r="15.5" fill="#faf9f5" stroke="#98a3a8" stroke-width="1.5"/>
+          <text y="6" fill="#4d5c66">1</text>
+        </g>
+        <g transform="translate(118 145)">
+          <circle r="15.5" fill="#006b60" stroke="#006b60" stroke-width="1.5"/>
+          <text y="6" fill="#fff">2</text>
+        </g>
+        <g transform="translate(202 145)">
+          <circle r="15.5" fill="#006b60" stroke="#006b60" stroke-width="1.5"/>
+          <text y="6" fill="#fff">3</text>
+        </g>
+        <g transform="translate(286 145)">
+          <circle r="15.5" fill="#006b60" stroke="#006b60" stroke-width="1.5"/>
+          <text y="6" fill="#fff">4</text>
+        </g>
+        <g transform="translate(370 145)">
+          <circle r="15.5" fill="#202e39" stroke="#202e39" stroke-width="1.5"/>
+          <text y="6" fill="#fff">5</text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -90,6 +90,13 @@ def main():
             {
                 prefix + "/" + f
                 for f in (
+                    "README.md",
+                    "docs/images/shortcut.svg",
+                    "docs/images/detour.svg",
+                    "docs/images/demo.png",
+                    "docs/images/demo-compact.png",
+                    "docs/images/review.svg",
+                    "docs/images/review-compact.svg",
                     "CITATION.cff",
                     "uv.lock",
                     "TRUST_MODEL.md",

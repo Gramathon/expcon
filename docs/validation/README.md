@@ -28,6 +28,8 @@ For an [installed wheel](../INSTALLATION.md) the demo needs only `expcon demo --
 
 [Recorded CLI output](demo-output.txt) comes from a Linux source install. Only the temporary parent path is replaced with `$scratch`. Run IDs, timings and some environment identities vary. [Recorded replay](demo-replay.json) comes from [a standard-library program](../../tools/validation/reproduce_demo.py) outside the package. It recomputes the optimum and observations against the fixed public graph and retained records. It cannot attest an untrusted host or demonstrate an independent laboratory replication. Repeat in another checkout and compare the scoped route values for stronger evidence.
 
+The [README](../../README.md#run-the-demo) diagrams use the edge costs in the public graph. The terminal pictures show lines 3–16 of the recorded output with colour added. The narrow layout wraps long lines. Use the text file for the original spacing and the full transcript.
+
 The lifecycle, process execution, verification and stored outcomes are real. The proposer, intentional estimator defect and successor choice are scripted. The [architecture diagram](../architecture/README.md) shows the control boundaries.
 
 ## How long the demo took

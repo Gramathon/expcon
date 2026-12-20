@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="812" height="182" viewBox="0 0 812 182" role="img" aria-labelledby="title desc">
+  <title id="title">How EXPCON decides a schema 2 claim after evidence verification</title>
+  <desc id="desc">If any checker rejects the claim or the observations disagree, EXPCON quarantines the claim as inconclusive. Otherwise the agreed observations go to the frozen rule. A pass supports the claim. A miss is a valid negative result.</desc>
+  <defs>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="10" refX="7" refY="5" orient="auto">
+      <path d="M0 0 8 5 0 10Z" fill="#596a75"/>
+    </marker>
+  </defs>
+  <rect x=".5" y=".5" width="811" height="181" rx="9" fill="#faf9f5" stroke="#d4d7d4"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="17" text-anchor="middle" fill="#202e39">
+    <g fill="none" stroke="#596a75" stroke-width="2" marker-end="url(#arrow)">
+      <path d="M120 47H163"/>
+      <path d="M347 47H411"/>
+      <path d="M579 47H642"/>
+      <path d="M255 75V119"/>
+      <path d="M495 75V119"/>
+    </g>
+    <text x="70" y="43">Verified</text>
+    <text x="70" y="63">evidence</text>
+    <g fill="#fff" stroke="#82909a" stroke-width="1.5">
+      <rect x="166" y="19" width="180" height="56" rx="6"/>
+      <rect x="414" y="19" width="164" height="56" rx="6"/>
+    </g>
+    <g font-weight="bold">
+      <text x="256" y="43">All checks accept</text>
+      <text x="256" y="63">and agree?</text>
+      <text x="496" y="43">Frozen rule</text>
+      <text x="496" y="63">satisfied?</text>
+    </g>
+    <g font-size="16" fill="#4d5c66">
+      <text x="379" y="36">Yes</text>
+      <text x="611" y="36">Yes</text>
+      <text x="276" y="101">No</text>
+      <text x="516" y="101">No</text>
+    </g>
+    <g font-family="Consolas, 'Liberation Mono', monospace" font-weight="bold" font-size="19">
+      <text x="718" y="54" fill="#006b60">SUPPORTED</text>
+      <text x="255" y="142" fill="#ae4025">INCONCLUSIVE</text>
+      <text x="495" y="142">NOT_SUPPORTED</text>
+    </g>
+    <text x="255" y="164" fill="#4d5c66" font-size="16">Quarantined claim</text>
+    <text x="495" y="164" fill="#4d5c66" font-size="16">Valid negative result</text>
+  </g>
+</svg>

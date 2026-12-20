@@ -78,6 +78,7 @@ def build(work, revision, version):
             "uv.lock",
             "MANIFEST.in",
             "README.md",
+            "docs/images",
             "LICENSE",
             "CITATION.cff",
             "RELEASE_NOTES.md",

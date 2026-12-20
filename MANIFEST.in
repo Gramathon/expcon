@@ -1,4 +1,7 @@
 include CITATION.cff uv.lock RELEASE_NOTES.md MIGRATION_GUIDE.md TRUST_MODEL.md
+include docs/images/shortcut.svg docs/images/detour.svg
+include docs/images/review.svg docs/images/review-compact.svg
+include docs/images/demo.png docs/images/demo-compact.png
 # Development caches are never package resources.
 global-exclude *.py[cod]
 global-exclude .coverage*

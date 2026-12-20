@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="404" height="274" viewBox="0 0 404 274" role="img" aria-labelledby="title desc">
+  <title id="title">Deciding a schema 2 claim after evidence verification</title>
+  <desc id="desc">A rejection or disagreement leaves a claim inconclusive. If all checkers agree, the frozen rule separates support from a valid negative result.</desc>
+  <defs>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="10" refX="7" refY="5" orient="auto">
+      <path d="M0 0 8 5 0 10Z" fill="#596a75"/>
+    </marker>
+  </defs>
+  <rect x=".5" y=".5" width="403" height="273" rx="9" fill="#faf9f5" stroke="#d4d7d4"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="17" text-anchor="middle" fill="#202e39">
+    <g fill="none" stroke="#596a75" stroke-width="2" marker-end="url(#arrow)">
+      <path d="M101 32V56"/>
+      <path d="M101 115V152"/>
+      <path d="M101 211V244"/>
+      <path d="M189 87H237"/>
+      <path d="M189 183H237"/>
+    </g>
+    <text x="101" y="24">Verified evidence</text>
+    <g fill="#fff" stroke="#82909a" stroke-width="1.5">
+      <rect x="13" y="59" width="176" height="56" rx="6"/>
+      <rect x="13" y="155" width="176" height="56" rx="6"/>
+    </g>
+    <g font-weight="bold">
+      <text x="101" y="82">All checks accept</text>
+      <text x="101" y="102">and agree?</text>
+      <text x="101" y="178">Frozen rule</text>
+      <text x="101" y="198">satisfied?</text>
+    </g>
+    <g font-size="16" fill="#4d5c66">
+      <text x="126" y="140">Yes</text>
+      <text x="126" y="234">Yes</text>
+      <text x="213" y="76">No</text>
+      <text x="213" y="172">No</text>
+      <text x="317" y="105">Quarantined claim</text>
+      <text x="317" y="201">Valid negative result</text>
+    </g>
+    <g font-family="Consolas, 'Liberation Mono', monospace" font-weight="bold" font-size="18">
+      <text x="101" y="264" fill="#006b60">SUPPORTED</text>
+      <text x="317" y="82" fill="#ae4025">INCONCLUSIVE</text>
+      <text x="317" y="178">NOT_SUPPORTED</text>
+    </g>
+  </g>
+</svg>
