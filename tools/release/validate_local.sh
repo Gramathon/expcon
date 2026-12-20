@@ -45,6 +45,12 @@ wheels=("$evidence"/python-dist/*.whl)
 sdists=("$evidence"/python-dist/*.tar.gz)
 packages=("$evidence"/pi-package/*.tgz)
 export EXPCON_TEST_WHEEL="${wheels[0]}" EXPCON_TEST_PI_PACKAGE="${packages[0]}"
+echo "Exercising scientific controls against the assembled wheel"
+"$p312" -I -B tools/validation/scientific/run.py --profile release \
+    --dist "$evidence/python-dist" --output "$output/scientific"
+cp -a "$output/scientific/evidence" "$evidence/scientific-release-v1"
+"$p312" -I -S -B tests/release/challenge_scientific.py "$evidence/scientific-release-v1" \
+    --profile release --commit "$revision"
 for label in 3.10 3.11 3.12; do
     case "$label" in
         3.10) interpreter=$p310 ;;

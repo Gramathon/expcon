@@ -284,6 +284,8 @@ def fixture_reports(release, evidence, command, current):
         "test",
         "pi",
         "replay",
+        "scientific_missing",
+        "scientific_just_a_claim",
     ],
 )
 def test_release_refuses_missing_or_negative_evidence(release_inputs, gate):
@@ -360,15 +362,40 @@ def test_release_refuses_missing_or_negative_evidence(release_inputs, gate):
         )
     if gate == "replay":
         write(evidence, "validation-3.12/replay.json", {"replay": "FAIL"})
-    assert subprocess.run(command, capture_output=True).returncode != 0
+    if gate == "scientific_just_a_claim":
+        write(evidence, "scientific-release-v1/results.json", {"status": "PASS"})
+    failed = subprocess.run(command, capture_output=True, text=True)
+    assert failed.returncode != 0
+    if gate == "scientific_missing":
+        assert "scientific release evidence" in failed.stderr
+    elif gate == "scientific_just_a_claim":
+        assert "replay.py" in failed.stderr
+    else:
+        # A missing final study must never mask a regression in an earlier gate.
+        assert "scientific release evidence" not in failed.stderr
     assert not (release / "SHA256SUMS").exists()
     assert not (release / "validation-summary.json").exists()
 
 
-def test_manifest_covers_exact_payload_and_refuses_rerun(release_inputs):
+def test_manifest_covers_exact_payload_and_refuses_rerun(release_inputs, monkeypatch):
     release, evidence, command, current = release_inputs
     fixture_reports(*release_inputs)
-    subprocess.run(command, check=True)
+    # These unit fixtures use three dummy binaries. Scope the stand-in to this
+    # writer test. Real release assembly runs the independent checker on the wheel.
+    monkeypatch.syspath_prepend(str(ROOT / "tools/release"))
+    create = runpy.run_path(str(ROOT / "tools/release/manifest.py"))["create"]
+
+    def fixture_gate(folder, wheel, commit):
+        assert folder == evidence and wheel == next(release.glob("*.whl"))
+        assert (
+            commit
+            == subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+        )
+        return {"writer_test": True}
+
+    monkeypatch.setitem(create.__globals__, "scientific_gate", fixture_gate)
+    data = create(release, evidence, current["tag"])
+    assert data["reports"]["scientific"] == {"writer_test": True}
     assert (
         "PRIVATE-DIAGNOSTICS" not in (release / "validation-summary.json").read_text()
     )

@@ -45,6 +45,10 @@ An [additional study](docs/validation/relocation.md) followed a failed migration
 
 The [assembly controls](tests/release/test_release_gates.py) include mismatched source, interpreter and run identities, absent test modules and incorrect report counts. Two real mismatched reports and nine new fixtures exposed gaps in the earlier gate. The corrected checks rejected those mismatches. Four additional [optimized-interpreter cases](tests/release/test_optimized_checks.py) found assertions removed by Python `-O`. Explicit checks refused the invalid inputs. The optimized CPU study passed with the same five supported runs and one negative outcome. The [decision ledger](ARCHITECTURE_DECISIONS.md) records the scope, including the changed sample script identity.
 
+## E15 · Installed scientific validation
+
+The [packing protocol](tools/validation/scientific/v1/README.md) is evaluated separately on each candidate. The [scientific CI guide](docs/validation/scientific-integrity.md) explains how to obtain that build's `SCIENTIFIC_VALIDATION_REPORT.md`, raw observations, independent calculations, provenance manifest and reproduction steps. Compare the commit and wheel SHA-256 to the actual release assets. `reports.scientific` in the accompanying validation summary retains measured results across releases. A correct negative disposition passes this test. Each incorrect disposition, including a false rejection, fails it.
+
 ## E12 · Paired results
 
 A volatile controller and B JSONL accept positive producer estimates. C and D recompute the witness independently. D adds an explicit campaign and a harness that coalesces repeated designs. Each graph got the same five proposals, CPU workload, starting information, deterministic proposer, 120-second arm limit, no language model or model tokens, and a process restart after the first proposal. Arm order was shuffled per seed. The outer controller registered and adjudicated each comparison. An independent program enumerated all 16 ordered subsets of the four interior vertices. All 48 arms completed. No time-to-discovery values were censored.

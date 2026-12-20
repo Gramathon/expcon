@@ -34,6 +34,11 @@ jobs:
           name: python-dist
           path: ${{ runner.temp }}/dist/*
           if-no-files-found: error
+  scientific-rehearsal:
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/')
+    needs: build
+    uses: ./.github/workflows/scientific-release.yml
+
   package:
     needs: build
     name: Package Python ${{ matrix.python }}

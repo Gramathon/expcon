@@ -14,6 +14,7 @@ Run `expcon demo --workspace NEW_PATH` in a fresh installed virtual environment.
 - Selected evidence and reports are checked on current-result reads. CLI freeze and bundle verification accept `--expect` for the reviewed identity. Initialization, repeated fetch, premature adjudication and changed reports have stricter safeguards.
 - Required-output comparison reports scoped byte equality and resource observations. Copy-only content-addressed export is experimental.
 - The [agent catalog](docs/agent-integrations/README.md) adds schema discovery, history search, independent review, resources, comparison, campaign and stop operations. The original 23 tool input signatures remain covered. CLI, Pi and packaged skill instructions are aligned.
+- [Executable scientific CI](docs/validation/scientific-integrity.md) runs an exact packing study through the installed CLI. It exercises a real optimizer, negative and invalid controls, independent review, transfer and campaign recovery. Release assembly rechecks the evidence against the exact wheel and retains comparable measurements in `validation-summary.json`.
 - [Validation](VALIDATION_REPORT.md) includes a public four-policy comparison, negative controls, separately replayable transcripts, package and installation gates and a runtime amendment.
 - The [sample CPU workload](src/expcon/resources/examples/cpu/model.py) and release checks enforce their acceptance conditions under Python optimization. The source export omits historical diagnostic workspaces. Use a full Git clone for the compatibility tests.
 

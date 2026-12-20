@@ -9,6 +9,7 @@ import math
 import os
 import re
 import subprocess
+import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -232,6 +233,40 @@ def pi_gate(evidence, sol, wheel, pi):
     }
 
 
+def scientific_gate(evidence, wheel, commit):
+    """Reproduce the release study here, after downloading it and before sealing anything."""
+    source = evidence / "scientific-release-v1"
+    require(source.is_dir() and not source.is_symlink(), "scientific release evidence")
+    output = subprocess.check_output(
+        [
+            sys.executable,
+            "-I",
+            "-S",
+            "-B",
+            ROOT / "tools/validation/scientific/replay.py",
+            source,
+            "--profile",
+            "release",
+            "--commit",
+            commit,
+            "--wheel",
+            wheel,
+        ],
+        timeout=120,
+    )
+    measured = json.loads(output)
+    require(
+        measured["status"] == "PASS"
+        and measured["profile"] == "release"
+        and measured["source_commit"] == commit
+        and measured["wheel_sha256"] == digest(wheel)
+        and measured["manifest_sha256"] == digest(source / "provenance_manifest.json"),
+        "scientific release binding",
+    )
+    # This is the replay's regenerated, portable summary. Raw host paths stay in CI.
+    return measured
+
+
 def create(directory, evidence, tag):
     version = check(tag=tag)
     wheel = f"expcon-{version['python']}-py3-none-any.whl"
@@ -306,6 +341,7 @@ def create(directory, evidence, tag):
         "registered benchmark",
     )
     reports["transcript_replay"] = replay
+    reports["scientific"] = scientific_gate(evidence, directory / wheel, sha)
     summary = {
         "status": "PASS",
         "commit": sha,
@@ -334,7 +370,8 @@ def create(directory, evidence, tag):
         "This candidate adds opt-in independent review, campaign recovery, local time limits, manual stop and a route demonstration. "
         "Use the verified wheel asset in a fresh virtual environment. The PyPI name belongs to a different project.\n\n"
         "See `validation-summary.json` for the local CPU, packaging, installed MCP, Pi, "
-        "tamper, replay and repeat-build gates. Remote execution and physical accelerators remain unverified. "
+        "tamper, replay and repeat-build gates. The scientific entry contains measured packing controls, "
+        "the independently enumerated optimum, campaign outcome and evidence digests. Remote execution and physical accelerators remain unverified. "
         "Use only trusted code on the local host.\n\n"
         f"[Release notes](https://github.com/Gramathon/expcon/blob/{sha}/RELEASE_NOTES.md) · "
         f"[Migration guide](https://github.com/Gramathon/expcon/blob/{sha}/MIGRATION_GUIDE.md)\n"

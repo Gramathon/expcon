@@ -18,6 +18,7 @@ Both skips per interpreter are opt-in live Kaggle cases. Counts are per interpre
 |---|---|
 | Source | Clean branch from the published commit, locked development and Pi dependencies, metadata and schema consistency, Ruff, scoped formatting, mypy and release controls. [Decision ledger](ARCHITECTURE_DECISIONS.md). |
 | Research | [E01–E13](VALIDATION_REPORT.md) passed their engineering controls. The E12 claim concerns a fixed proposer on 12 synthetic graphs. Confirmation and subsequent replication remain separate. |
+| Scientific CI | [E15](docs/validation/scientific-integrity.md) is now mandatory. Require independent replay on the exact release wheel and inspect `reports.scientific` in the accompanying summary. The earlier packaging rehearsal predates this gate. |
 | Compatibility | [One public v1 fixture](docs/validation/v1-migration.json) with all 91 files unchanged. Exact [prior signatures](tests/mcp/fixtures/inputs-v0.2.0.json) in a 34-tool MCP catalog. |
 | Packaging | Repeated wheel, normalized sdist and Pi package builds compared byte for byte. [Cross-permission check](docs/validation/candidate-permissions.json) under 077 and 022. Clean installations of the wheel and sdist outside the checkout. No cross-host binary reproducibility claim. |
 | Operation | Installed CLI, skill, stdio MCP, Pi and pinned SoL-Pi integration, controller-owned stop and timeout, replay of both demo outcomes, [Codex recovery and Claude Code connection](docs/validation/client-recovery.json). No model calls. |

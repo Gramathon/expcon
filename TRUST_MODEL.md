@@ -15,6 +15,14 @@ On a trusted local host, given a reviewed frozen specification, a protected run 
 
 These dimensions are reported separately. See [adjudication](src/expcon/adjudication/adjudication.py), [selection](src/expcon/evidence/selection.py) and [comparison](src/expcon/evidence/comparison.py).
 
+## Scientific CI and external specifications
+
+The [packing study](docs/validation/scientific-integrity.md) asks four questions. Do the software tests and installed commands work? Are the records still the ones selected at collection? Did the controller apply the registered rule correctly? Does that rule capture the right scientific objective?
+
+The first three have executable checks. A second job reads the evidence as data and recomputes the bounded problem using an implementation separate from the solver and verifiers. A reviewer still has to answer the fourth question. For example, if the specification omits pallet weight, every program could agree while the shipment is infeasible in practice. The public tariff tests separation of declared inputs. It cannot prevent prior knowledge.
+
+Review changes to the protocol, checker, build and workflow together. A PR can change all four. Treat candidate results and checksums as provisional until the revision and its provenance are independently trusted. The release assembler checks the exact wheel and replays the evidence again in a read-only job. The publish job receives sealed assets only.
+
 ## Actors and authority
 
 * **Researcher or custodian** chooses the endpoint, confirms whether the plan is prospective, reviews fixtures and program bytes, grants tool capabilities and authorizes compute. The application cannot infer scientific independence from account names.

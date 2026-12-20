@@ -1,0 +1,30 @@
+{
+  "id": "exact-packing-v1",
+  "hypothesis": "The proposed order contains exactly the requested number of parts, weighs no more than the shipping limit and costs less than buying standard singles under every registered tariff.",
+  "baseline": "standard",
+  "acceptance": {
+    "all": [
+      {"metric": "minimum_saving", "operator": ">", "threshold": 0},
+      {"metric": "peak_weight", "operator": "<=", "threshold": 24}
+    ]
+  },
+  "profiles": {
+    "smoke": ["baseline", "optimise", "negative", "underfill", "overweight"],
+    "full": ["baseline", "optimise", "repeat", "negative", "underfill", "overweight"],
+    "extended": ["baseline", "optimise", "repeat", "transfer", "negative", "underfill", "overweight", "disagreement"],
+    "release": ["baseline", "optimise", "repeat", "transfer", "negative", "underfill", "overweight", "disagreement"]
+  },
+  "corrupt_copy_of": "optimise",
+  "campaign": {
+    "id": "shipping",
+    "schema_version": 1,
+    "max_runs": 4,
+    "objective": ["repeat", "transfer"],
+    "arms": [
+      {"id": "baseline", "experiment": "experiments/baseline_v001", "family": "packing"},
+      {"id": "optimise", "experiment": "experiments/optimise_v001", "family": "packing", "control": "baseline", "requires": {"baseline": "NOT_SUPPORTED"}},
+      {"id": "repeat", "experiment": "experiments/optimise_v001", "family": "packing", "replicate_of": "optimise", "requires": {"optimise": "SUPPORTED"}},
+      {"id": "transfer", "experiment": "experiments/transfer_v001", "family": "packing", "requires": {"repeat": "SUPPORTED"}}
+    ]
+  }
+}

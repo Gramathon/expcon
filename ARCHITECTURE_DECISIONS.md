@@ -51,3 +51,11 @@ At 6aea47a, [Python `-O`](https://docs.python.org/3/using/cmdline.html#cmdoption
 ## 27 · Keep historical paths out of release snapshots · SUPPORTED_ENHANCEMENT
 
 The published tree retains old experimental workspaces and diagnostics with machine-specific paths. An unfiltered Git archive included them. Preserve these records and the historical v1 inspection test in full clones. Apply [export exclusions](.gitattributes) to the three legacy directories only. [Check](tests/release/test_release_gates.py) that a source archive excludes their files while retaining the packaged demo, CPU study and public benchmark. This is a packaging convention. The records are still accessible through Git, and exports still need review.
+
+## 28 · Check scientific decisions on the distribution · REQUIRED_FOR_RELEASE
+
+The [CPU study](tools/validation/run_study.py) fits a model and checks held-out metrics from a development environment. The [route demonstration](src/expcon/demo.py) uses scripted proposals. Neither independently searches a resource-constrained space through the installed wheel. A cheaper but infeasible proposal is exactly the kind of proxy failure documented in [the case study](SANTA_CASE_STUDY.md).
+
+Keep both studies. Add [E15](docs/validation/scientific-integrity.md) outside the controller. Use dynamic programming for the proposal, two pinned computations of the constraints and independent multiset enumeration for CI. Preserve the distinction between an invalid quantity, a valid negative result and damaged evidence. Require all decisions and scores to agree, reject altered dispositions in both directions and repeat the check on the distribution selected for publication.
+
+A versioned synthetic fixture makes the measurements comparable across releases. The confirmation tariff is public. This is a regression control for the declared boundary. External specifications, reviewer independence and CI infrastructure still need human review.

@@ -1,5 +1,7 @@
 # Reproduce the public demonstration
 
+For the wheel-based packing study, see [scientific integrity in CI](scientific-integrity.md). This page covers the shorter route demonstration.
+
 The question is whether a proposed path is both cheaper than the direct edge and optimal. The six-node [graph and proposal sequence](../../src/expcon/demo.py) are public. The generator, proposer and policy use no competition data, model, API, accelerator or network service. Allow extra time to obtain dependencies on the first installation.
 
 ## From a checkout

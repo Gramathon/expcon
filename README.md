@@ -135,6 +135,10 @@ In a separate [Rattle/AnTT experiment](docs/validation/antt.md), both `7 + 8 = 1
 
 </details>
 
+## How we check a release
+
+Can a cheaper order still fail the test? Our [scientific CI](docs/validation/scientific-integrity.md) installs the wheel and runs a packing algorithm. One candidate leaves out a part. Another is too heavy to ship. A separate program enumerates every exact order and checks each verdict. A correct `NOT_SUPPORTED` result passes CI. A false promotion fails it.
+
 ## Release and installation
 
 This checkout is **v0.3.0-rc.1** for local Linux evaluation. The [published v0.2.0 release](https://github.com/Gramathon/expcon/releases/tag/v0.2.0) is the compatibility baseline.

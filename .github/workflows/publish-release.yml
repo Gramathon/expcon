@@ -46,8 +46,11 @@ jobs:
   packages:
     needs: source
     uses: ./.github/workflows/release-validation.yml
+  scientific:
+    needs: packages
+    uses: ./.github/workflows/scientific-release.yml
   assemble:
-    needs: [source, python, integrity, packages]
+    needs: [source, python, integrity, packages, scientific]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
